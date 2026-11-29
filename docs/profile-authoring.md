@@ -90,7 +90,8 @@ tracking:                  # the stage list, plus band-tuned tracker bounds
 ```
 
 `input_size:` is a positive integer for a square input, or `<W>x<H>` (lower-case
-`x`, no spaces, width first) for a rectangle; config load refuses anything else.
+`x`, no spaces, width first) for a rectangle; config load refuses anything else,
+`640x640` included, so each size has one spelling.
 For the YOLO families whose output grid the engine checks (`yolox`'s grid
 layout and the split heads), both sides must be multiples of 32, the coarsest
 stride, or the engine refuses the size when it opens the model.

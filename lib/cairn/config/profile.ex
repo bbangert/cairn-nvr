@@ -1484,7 +1484,7 @@ defmodule Cairn.Config.Profile do
   # Stricter than the crate's `InputSize::parse` (which also takes `X`, padding
   # and a `+` sign): the value is stored verbatim and compared by `==` for
   # restart detection, so one spelling per size keeps `"640x384"` and
-  # `"640X384"` from being a spurious change.
+  # `"640X384"`, or `640` and `"640x640"`, from being a spurious change.
   defp check_input_size(acc, raw, name, label \\ "input_size") do
     case Map.get(raw, "input_size") do
       nil ->
@@ -1494,9 +1494,10 @@ defmodule Cairn.Config.Profile do
         acc
 
       value when is_binary(value) ->
-        if Regex.match?(~r/\A[1-9][0-9]*x[1-9][0-9]*\z/, value),
-          do: acc,
-          else: input_size_error(acc, name, label, value)
+        case Regex.run(~r/\A([1-9][0-9]*)x([1-9][0-9]*)\z/, value) do
+          [_, w, h] when w != h -> acc
+          _ -> input_size_error(acc, name, label, value)
+        end
 
       other ->
         input_size_error(acc, name, label, other)
@@ -1507,7 +1508,7 @@ defmodule Cairn.Config.Profile do
     Config.add_error(
       acc,
       "profile #{name}: #{label} must be a positive integer (square) or \"<W>x<H>\" " <>
-        "with positive integers W and H, got #{inspect(value)}"
+        "with differing positive integers W and H, got #{inspect(value)}"
     )
   end
 
