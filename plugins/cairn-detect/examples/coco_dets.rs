@@ -50,8 +50,8 @@ struct Args {
     model_profile: Option<ModelProfile>,
     #[arg(long)]
     labels: PathBuf,
-    /// `N` or `WxH`, as the binary's flag: a model exported with dynamic axes,
-    /// or a rectangular rung, has no declared size to read.
+    /// `N` or `WxH`, as the binary's flag: a model exported with dynamic axes
+    /// has no declared size to read.
     #[arg(long, value_parser = InputSize::parse)]
     input_size: Option<InputSize>,
     /// As the binary's flag. Its `default` is 0.5 when absent — the shipping

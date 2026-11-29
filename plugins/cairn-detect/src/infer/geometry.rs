@@ -75,8 +75,9 @@ impl InputSize {
     }
 }
 
-/// `usize::from_str` already rejects a sign and any non-digit; only zero needs
-/// its own check, and it needs one because a 0-wide scaler fails much later.
+/// `usize::from_str` already rejects `-` and any non-digit (a leading `+` it
+/// takes); only zero needs its own check, and it needs one because a 0-wide
+/// scaler fails much later.
 fn dim(text: &str) -> Result<usize> {
     let value: usize = text
         .trim()
