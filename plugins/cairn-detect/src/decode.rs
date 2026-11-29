@@ -1387,11 +1387,80 @@ fn pack(plane: &[u8], stride: usize, fit: Fit, spec: InputSpec) -> TensorValues 
         // is the identity, a pure byte shuffle.
         Some(quant) => {
             let luts: [[u8; 256]; 3] = std::array::from_fn(|p| packing.quantized_lut(p, quant));
-            TensorValues::U8(pack_as(plane, stride, fit, spec, |p, byte| {
-                luts[p][byte as usize]
-            }))
+            TensorValues::U8(
+                pack_shuffled(plane, stride, fit, spec, &luts).unwrap_or_else(|| {
+                    pack_as(plane, stride, fit, spec, |p, byte| luts[p][byte as usize])
+                }),
+            )
         }
     }
+}
+
+/// [`pack_as`]'s u8 NHWC result when the tables are the identity, built a
+/// row at a time: the content row is the source row itself for RGB and a
+/// per-pixel byte swap for BGR, and the pad is written only where the content
+/// is not. `None` for anything else, which takes the generic loop.
+///
+/// The case an artifact fed pixel bytes takes when its backend wants NHWC,
+/// where the generic loop's per-byte lookups and index arithmetic cost 3.78
+/// ms against this 0.77 ms for 640x360 content in a 640x640 input (measured
+/// on the RK3566 by the spike, 2026-11-29, synthetic tensors). Hand NEON for
+/// the BGR swap measured no faster than the plain loop.
+fn pack_shuffled(
+    plane: &[u8],
+    stride: usize,
+    fit: Fit,
+    spec: InputSpec,
+    luts: &[[u8; 256]; 3],
+) -> Option<Vec<u8>> {
+    let size = spec.size;
+    let (ox, oy) = fit.offset;
+    let bgr = match spec.encoding.packing().source {
+        [0, 1, 2] => false,
+        [2, 1, 0] => true,
+        _ => return None,
+    };
+    let identity = luts.iter().all(|lut| {
+        lut.iter()
+            .enumerate()
+            .all(|(i, &code)| usize::from(code) == i)
+    });
+    // A content rectangle past the input's edge would wrap into the next row
+    // under `place`'s flat index; no `Fit` produces one, but declining keeps
+    // this exact for every argument rather than every reachable one.
+    let inside = ox + fit.inner.w <= size.w && oy + fit.inner.h <= size.h;
+    if spec.layout != TensorLayout::Nhwc || !identity || !inside || size.w == 0 {
+        return None;
+    }
+    // Under the identity table the encoded pad is the pad byte in every
+    // channel. Without padding the content covers every byte, so none of the
+    // fills below has anything to write.
+    let pad = fit.pad;
+    let mut tensor = vec![0u8; size.tensor_len()];
+    for (y, out) in tensor.chunks_exact_mut(size.w * 3).enumerate() {
+        let Some(sy) = y.checked_sub(oy).filter(|&sy| sy < fit.inner.h) else {
+            out.fill(pad);
+            continue;
+        };
+        let (left, rest) = out.split_at_mut(ox * 3);
+        let (content, right) = rest.split_at_mut(fit.inner.w * 3);
+        left.fill(pad);
+        right.fill(pad);
+        let row = &plane[sy * stride..sy * stride + fit.inner.w * 3];
+        if bgr {
+            for (o, i) in content
+                .as_chunks_mut::<3>()
+                .0
+                .iter_mut()
+                .zip(row.as_chunks::<3>().0)
+            {
+                *o = [i[2], i[1], i[0]];
+            }
+        } else {
+            content.copy_from_slice(row);
+        }
+    }
+    Some(tensor)
 }
 
 /// [`pack`] for one dtype: `encode` turns channel `p`'s source byte into its
@@ -2499,5 +2568,106 @@ mod tests {
         // 1e9/30 doesn't divide evenly; the exact truncated-nanos value is
         // the contract now that the construction is integer.
         assert_eq!(sample_interval(30), Duration::from_nanos(33_333_333));
+    }
+
+    /// `pack_shuffled` against the generic loop it stands in for, over random
+    /// geometry, strides, pads, tables and both layouts. Most draws are tables
+    /// the shuffle must decline — one entry off the identity, or random — and
+    /// the ones it takes are counted, so that a shuffle declining everything
+    /// cannot pass.
+    #[test]
+    fn the_u8_byte_shuffle_matches_the_generic_pack_on_random_inputs() {
+        use crate::infer::QuantParams;
+        let mut state = 0x2545_f491_4f6c_dd1du64;
+        let mut below = |n: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % n as u64) as usize
+        };
+        let identity: [u8; 256] = std::array::from_fn(|i| i as u8);
+        let mut shuffled = 0;
+        for case in 0..4000 {
+            let size = InputSize {
+                w: 1 + below(24),
+                h: 1 + below(24),
+            };
+            let inner = match below(3) {
+                0 => size,
+                _ => InputSize {
+                    w: below(size.w + 1),
+                    h: below(size.h + 1),
+                },
+            };
+            // Now and then a rectangle past the input's right edge, which
+            // `place` wraps into the next row and the shuffle must decline.
+            // Kept off the bottom row, so the wrapped tail stays in bounds.
+            let offset = match below(5) {
+                0 if inner.w > 0 && inner.h < size.h => (
+                    size.w - inner.w + 1 + below(inner.w),
+                    below(size.h - inner.h),
+                ),
+                _ => (below(size.w + 1 - inner.w), below(size.h + 1 - inner.h)),
+            };
+            let fit = Fit {
+                inner,
+                offset,
+                pad: below(256) as u8,
+            };
+            let stride = inner.w * 3 + below(8);
+            let plane: Vec<u8> = (0..stride * inner.h).map(|_| below(256) as u8).collect();
+            let encoding = [
+                TensorEncoding::UnitRgb,
+                TensorEncoding::RawBgr,
+                TensorEncoding::ImageNetRgb,
+            ][below(3)];
+            let mut spec = spec(size, encoding, ResizePolicy::Stretch);
+            spec.layout = [TensorLayout::Nhwc, TensorLayout::Nchw][below(2)];
+            spec.input_quant = Some(QuantParams::new(1.0, 0).unwrap());
+            let luts: [[u8; 256]; 3] = std::array::from_fn(|_| match below(6) {
+                0 => {
+                    let mut near = identity;
+                    near[below(256)] ^= 1 << below(8);
+                    near
+                }
+                1 => std::array::from_fn(|_| below(256) as u8),
+                _ => identity,
+            });
+            let generic = pack_as(&plane, stride, fit, spec, |p, byte| luts[p][byte as usize]);
+            match pack_shuffled(&plane, stride, fit, spec, &luts) {
+                Some(tensor) => {
+                    shuffled += 1;
+                    assert_eq!(tensor, generic, "case {case}");
+                }
+                None => {
+                    let taken = spec.layout == TensorLayout::Nhwc
+                        && luts == [identity; 3]
+                        && offset.0 + inner.w <= size.w;
+                    assert!(!taken, "case {case}: declined an identity NHWC pack");
+                }
+            }
+        }
+        assert!(shuffled > 300, "the shuffle ran {shuffled} times");
+    }
+
+    /// The tables `pack` builds for an artifact fed pixel bytes are the
+    /// identity, so the case the shuffle exists for takes it.
+    #[test]
+    fn a_pixel_bytes_nhwc_pack_takes_the_byte_shuffle() {
+        for encoding in [TensorEncoding::RawBgr, TensorEncoding::UnitRgb] {
+            let quant = encoding.pixel_quant().expect("a pixel-bytes encoding");
+            let packing = encoding.packing();
+            let luts: [[u8; 256]; 3] = std::array::from_fn(|p| packing.quantized_lut(p, quant));
+            let resize = ResizePolicy::Letterbox { pad: 114 };
+            let input = InputSize::square(8);
+            let fit = resize.fit(input, InputSize { w: 16, h: 8 });
+            let mut spec = spec(input, encoding, resize);
+            spec.layout = TensorLayout::Nhwc;
+            let plane = vec![7u8; fit.inner.w * 3 * fit.inner.h];
+            assert!(
+                pack_shuffled(&plane, fit.inner.w * 3, fit, spec, &luts).is_some(),
+                "{encoding:?}"
+            );
+        }
     }
 }

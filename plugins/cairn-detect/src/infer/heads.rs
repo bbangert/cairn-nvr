@@ -204,12 +204,12 @@ pub(super) struct Candidate {
 /// is still emitted with the flag on, at the same score under the same label,
 /// which is three separate properties and not one:
 ///
-///   * [`raw_classes`], [`grid_objectness`] and [`split_head`] pick their
-///     class by an argmax that reads no floor at all, so the winning class of
-///     an anchor does not move; the floor only decides whether that winner is
-///     kept. [`split_head_i8`] picks the same winner by code; the floors it
-///     reads beforehand only skip cells no class of them could pass, and a
-///     lower floor skips fewer.
+///   * [`raw_classes`] and [`split_head`] pick their class by an argmax that
+///     reads no floor at all, so the winning class of an anchor does not move;
+///     the floor only decides whether that winner is kept. [`grid_objectness`]
+///     picks that argmax's winner too, and [`split_head_i8`] the same winner
+///     by code; the floors they read beforehand only skip anchors no class of
+///     theirs could pass, and a lower floor skips fewer.
 ///   * [`detr_queries`] does pick by floor, and so tracks the evidence and
 ///     band bests apart and prefers evidence — a single pick against the
 ///     shared emission floor would let a band class take the query and lose
@@ -596,6 +596,15 @@ fn raw_classes(
 /// argmax names the class, so this head can hold each candidate to its own
 /// emission floor rather than to a common lower bound — see
 /// [`candidates_from`] — and mark it against its own `min_score`.
+///
+/// The argmax is [`argmax`]'s, split in two so the half every anchor runs is
+/// a plain integer max over [`total_key`]s, which vectorizes; only an anchor
+/// whose score clears the lowest floor goes back for the class that holds it,
+/// and nearly every anchor of a frame fails that gate. Running [`argmax`]'s
+/// `f64` fold on every anchor instead cost 6.38 ms against this 0.95 ms at
+/// 640 (measured on the RK3566 by the spike, 2026-11-29, synthetic tensors).
+/// `grid_objectness_reference` in the tests keeps the fold as the oracle this
+/// is checked against.
 fn grid_objectness(
     values: &[f32],
     nc: NonZeroUsize,
@@ -605,6 +614,19 @@ fn grid_objectness(
     floors: &[ClassFloor],
 ) -> Vec<Candidate> {
     let row = 5 + nc.get();
+    // A score under this is under its own class's floor, whichever class that
+    // is. A NaN floor rejects nothing (every comparison against it is false),
+    // so it disables the gate rather than being skipped by `min`.
+    let lowest = floors
+        .iter()
+        .map(|floor| {
+            if floor.emit.is_nan() {
+                f64::NEG_INFINITY
+            } else {
+                floor.emit
+            }
+        })
+        .fold(f64::INFINITY, f64::min);
     let mut candidates = Vec::new();
     let mut anchor = 0usize;
     for stride in strides {
@@ -618,18 +640,28 @@ fn grid_objectness(
                     ScoreComposition::ObjTimesClass => f64::from(values[base + 4]),
                     ScoreComposition::Class | ScoreComposition::SigmoidClass => 1.0,
                 };
-                let (class_id, class_score) = argmax(nc, |c| f64::from(values[base + 5 + c]));
-                // A NaN that wins `argmax` survives every comparison
-                // against a floor, then serializes as `null` and takes the
-                // whole output line out of the contract.
+                let classes = &values[base + 5..base + row];
+                let top = classes.iter().fold(i32::MIN, |m, &v| m.max(total_key(v)));
+                // A NaN that wins the max survives every comparison against a
+                // floor, then serializes as `null` and takes the whole output
+                // line out of the contract. Which NaN won does not matter:
+                // any of them makes the score NaN.
+                let score = objectness * f64::from(from_total_key(top));
+                if score.is_nan() || score < lowest {
+                    continue;
+                }
+                // `rposition` is `argmax`'s tie rule: an equal key is an equal
+                // value, and a tie takes the later class.
                 //
                 // `floors` carries one entry per class by construction and
-                // `argmax` ranges over the same `nc`, so the lookup is total.
-                let score = objectness * class_score;
+                // `classes` is `nc` long, so the lookup is total.
+                let Some(class_id) = classes.iter().rposition(|&v| total_key(v) == top) else {
+                    continue;
+                };
                 let Some(floor) = floors.get(class_id) else {
                     continue;
                 };
-                if score.is_nan() || score < floor.emit {
+                if score < floor.emit {
                     continue;
                 }
                 let cx = (f64::from(values[base]) + gx as f64) * stride;
@@ -650,6 +682,20 @@ fn grid_objectness(
         }
     }
     candidates
+}
+
+/// `f32::total_cmp`'s order as an `i32`, by the same bit flip std uses. For
+/// every non-NaN value it is also the order `total_cmp` gives the value
+/// widened to `f64`, which is what [`argmax`] compares; a NaN maximum is
+/// rejected whichever order found it.
+fn total_key(value: f32) -> i32 {
+    let bits = value.to_bits() as i32;
+    bits ^ (((bits >> 31) as u32) >> 1) as i32
+}
+
+/// The value whose [`total_key`] this is; the flip is its own inverse.
+fn from_total_key(key: i32) -> f32 {
+    f32::from_bits((key ^ (((key >> 31) as u32) >> 1) as i32) as u32)
 }
 
 /// DETR set prediction: `[1, Q, 4]` normalized `cx, cy, w, h` alongside
@@ -4133,8 +4179,12 @@ mod tests {
             self.0
         }
 
+        fn below(&mut self, n: usize) -> usize {
+            (self.bits() % n as u64) as usize
+        }
+
         fn pick<T: Copy>(&mut self, from: &[T]) -> T {
-            from[(self.bits() % from.len() as u64) as usize]
+            from[self.below(from.len())]
         }
     }
 
@@ -4495,5 +4545,170 @@ mod tests {
             |_, _, _| unreachable!("there is no cell to read a box for"),
         );
         assert!(candidates.is_empty());
+    }
+
+    /// `grid_objectness` as it was before its argmax was split, kept as the
+    /// oracle: an `f64` `total_cmp` fold per anchor.
+    fn grid_objectness_reference(
+        values: &[f32],
+        nc: NonZeroUsize,
+        strides: &[usize],
+        size: InputSize,
+        score: ScoreComposition,
+        floors: &[ClassFloor],
+    ) -> Vec<Candidate> {
+        let row = 5 + nc.get();
+        let mut candidates = Vec::new();
+        let mut anchor = 0usize;
+        for stride in strides {
+            let (cols, rows) = (size.w / stride, size.h / stride);
+            let stride = *stride as f64;
+            for gy in 0..rows {
+                for gx in 0..cols {
+                    let base = anchor * row;
+                    anchor += 1;
+                    let objectness = match score {
+                        ScoreComposition::ObjTimesClass => f64::from(values[base + 4]),
+                        ScoreComposition::Class | ScoreComposition::SigmoidClass => 1.0,
+                    };
+                    let (class_id, class_score) = argmax(nc, |c| f64::from(values[base + 5 + c]));
+                    // A NaN that wins `argmax` survives every comparison
+                    // against a floor, then serializes as `null` and takes the
+                    // whole output line out of the contract.
+                    //
+                    // `floors` carries one entry per class by construction and
+                    // `argmax` ranges over the same `nc`, so the lookup is total.
+                    let score = objectness * class_score;
+                    let Some(floor) = floors.get(class_id) else {
+                        continue;
+                    };
+                    if score.is_nan() || score < floor.emit {
+                        continue;
+                    }
+                    let cx = (f64::from(values[base]) + gx as f64) * stride;
+                    let cy = (f64::from(values[base + 1]) + gy as f64) * stride;
+                    // exp() turns a large logit into inf rather than a wrong
+                    // number, so `centered`'s finite check catches it.
+                    let w = f64::from(values[base + 2]).exp() * stride;
+                    let h = f64::from(values[base + 3]).exp() * stride;
+                    if let Some(corners) = centered(cx, cy, w, h, size) {
+                        candidates.push(Candidate {
+                            score,
+                            class_id,
+                            corners,
+                            evidence: score >= floor.min_score,
+                        });
+                    }
+                }
+            }
+        }
+        candidates
+    }
+
+    /// Scores weighted towards the edges a rewrite of a float compare gets
+    /// wrong: every NaN flavour, both infinities and zeros, subnormals, and
+    /// values that land exactly on the floors below.
+    fn adversarial_score(rng: &mut Rng) -> f32 {
+        const SPECIAL: [u32; 12] = [
+            0x7fc0_0000, // quiet NaN
+            0xffc0_0000, // negative quiet NaN
+            0x7f80_0001, // signaling NaN
+            0xff80_0001, // negative signaling NaN
+            0x7fff_ffff, // NaN, every payload bit
+            0x7f80_0000, // +inf
+            0xff80_0000, // -inf
+            0x0000_0000,
+            0x8000_0000, // -0
+            0x0000_0001, // smallest subnormal
+            0x8000_0001,
+            0x7f7f_ffff, // f32::MAX
+        ];
+        match rng.below(8) {
+            0 => f32::from_bits(rng.pick(&SPECIAL)),
+            1 => f32::from_bits(rng.bits() as u32),
+            2 => rng.pick(&[0.25, 0.5, 0.8, 0.9, 1.0, -0.5]),
+            _ => (rng.below(1 << 20) as f32) / (1 << 20) as f32,
+        }
+    }
+
+    fn adversarial_floor(rng: &mut Rng) -> f64 {
+        match rng.below(6) {
+            0 => rng.pick(&[f64::NAN, f64::NEG_INFINITY, f64::INFINITY, -0.0, 0.0]),
+            1 => 1.0,
+            2 => f64::from(rng.pick(&[0.25f32, 0.5, 0.8, 0.9])),
+            _ => rng.below(1000) as f64 / 1000.0,
+        }
+    }
+
+    #[test]
+    fn grid_objectness_matches_its_reference_bit_for_bit_on_adversarial_tensors() {
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        let mut emitted = 0usize;
+        for case in 0..3000 {
+            let nc = NonZeroUsize::new(1 + rng.below(7)).expect("nonzero");
+            let size = rng.pick(&[TINY, InputSize { w: 96, h: 64 }, InputSize { w: 64, h: 32 }]);
+            let anchors = grid_anchors(size, STRIDES);
+            let row = 5 + nc.get();
+            // A per-anchor pool of a few values, so most anchors carry ties.
+            let mut values = Vec::with_capacity(anchors * row);
+            for _ in 0..anchors {
+                let pool: Vec<f32> = (0..1 + rng.below(3))
+                    .map(|_| adversarial_score(&mut rng))
+                    .collect();
+                values.extend((0..4).map(|_| match rng.below(10) {
+                    0 => adversarial_score(&mut rng),
+                    _ => rng.below(400) as f32 / 100.0 - 2.0,
+                }));
+                values.push(match rng.below(3) {
+                    0 => 1.0,
+                    _ => adversarial_score(&mut rng),
+                });
+                values.extend((0..nc.get()).map(|_| match rng.below(4) {
+                    0 => adversarial_score(&mut rng),
+                    _ => rng.pick(&pool),
+                }));
+            }
+            let floors: Vec<ClassFloor> = (0..nc.get())
+                .map(|_| {
+                    let emit = adversarial_floor(&mut rng);
+                    let min_score = match rng.below(2) {
+                        0 => emit,
+                        _ => adversarial_floor(&mut rng),
+                    };
+                    ClassFloor { emit, min_score }
+                })
+                .collect();
+            // Now and then a table short of `nc`, which neither may index.
+            let floors = &floors[..nc.get() - usize::from(case % 50 == 0)];
+            let score = rng.pick(&[
+                ScoreComposition::ObjTimesClass,
+                ScoreComposition::Class,
+                ScoreComposition::SigmoidClass,
+            ]);
+            let expected = candidate_keys(&grid_objectness_reference(
+                &values, nc, STRIDES, size, score, floors,
+            ));
+            let got = candidate_keys(&grid_objectness(&values, nc, STRIDES, size, score, floors));
+            assert_eq!(got, expected, "case {case}");
+            emitted += expected.len();
+        }
+        assert!(
+            emitted > 10_000,
+            "too few candidates to exercise the slow half: {emitted}"
+        );
+    }
+
+    #[test]
+    fn total_key_orders_as_total_cmp_and_round_trips() {
+        let mut rng = Rng(7);
+        for _ in 0..100_000 {
+            let (a, b) = (adversarial_score(&mut rng), adversarial_score(&mut rng));
+            assert_eq!(
+                total_key(a).cmp(&total_key(b)),
+                a.total_cmp(&b),
+                "{a:?} {b:?}"
+            );
+            assert_eq!(from_total_key(total_key(a)).to_bits(), a.to_bits());
+        }
     }
 }
