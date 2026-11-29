@@ -277,11 +277,11 @@ impl Detector {
         // Timed around `run` alone — the model pass plus the copy of this
         // frame's values into the session's input (plus, for a uint8-IO
         // artifact, the output dequant the graph's stripped DequantizeLinear
-        // used to do), no decode — so the number compares across backends
-        // and across the float/u8 contracts. A backend lending a split head
-        // as int8 need not convert its outputs in `run`, and what the decode
-        // then dequantizes is outside the number. `name` is read first:
-        // the returned tensors keep `backend` mutably borrowed.
+        // used to do), no decode. A frame decoded from int8 does its
+        // dequantization in the decode instead, outside the number, which
+        // then leaves out a cost the uint8-IO path counts inside it.
+        // `name` is read first: the returned tensors keep `backend` mutably
+        // borrowed.
         let name = self.backend.descriptor().name;
         let started = Instant::now();
         let tensors = self.backend.run(input)?;
@@ -300,12 +300,17 @@ impl Detector {
                 logits: tensors.get(logits)?,
             }),
             // All six as int8 or all six as f32: the int8 decode takes no
-            // mixture, so one tensor the backend cannot offer that way puts
-            // the frame on the f32 path.
+            // mixture, so the first tensor the backend does not offer that
+            // way puts the frame on the f32 path, and nothing more is asked
+            // for as int8.
             Outputs::Split { boxes, scores } => {
-                match (levels_i8(tensors, boxes)?, levels_i8(tensors, scores)?) {
-                    (Some(boxes), Some(scores)) => Fetched::I8(Outputs::Split { boxes, scores }),
-                    _ => Fetched::F32(Outputs::Split {
+                let int8 = match levels_i8(tensors, boxes)? {
+                    Some(boxes) => levels_i8(tensors, scores)?.map(|scores| (boxes, scores)),
+                    None => None,
+                };
+                match int8 {
+                    Some((boxes, scores)) => Fetched::I8(Outputs::Split { boxes, scores }),
+                    None => Fetched::F32(Outputs::Split {
                         boxes: levels(tensors, boxes)?,
                         scores: levels(tensors, scores)?,
                     }),
@@ -683,6 +688,8 @@ mod tests {
         io: ModelIo,
         tensors: Vec<SplitTensor>,
         int8: Vec<&'static str>,
+        /// Fail any int8 ask for a class tensor.
+        fail_cls_i8: bool,
         f32: bool,
         lent: Lent,
     }
@@ -728,6 +735,7 @@ mod tests {
                 },
                 tensors,
                 int8: int8.to_vec(),
+                fail_cls_i8: false,
                 f32,
                 lent: Lent::default(),
             }
@@ -761,6 +769,9 @@ mod tests {
 
         fn get_i8(&self, name: &str) -> Result<Option<RawI8<'_>>> {
             let (_, dims, _, codes) = self.find(name, true);
+            if self.0.fail_cls_i8 && name.starts_with("cls") {
+                bail!("{name} was asked for as int8 after a box tensor was not offered");
+            }
             let offered = self.0.int8.contains(&name);
             let (zero_point, scale) = SPLIT_QUANT;
             Ok(offered.then(|| RawI8::new(dims.clone(), codes, zero_point, scale)))
@@ -847,6 +858,19 @@ mod tests {
             assert_eq!(dets.unwrap(), ["person"], "without {missing}");
             assert_eq!(asked(&lent, false), SPLIT_NAMES, "without {missing}");
         }
+    }
+
+    #[test]
+    fn a_split_head_whose_boxes_are_not_int8_asks_for_no_class_tensor_as_int8() {
+        // A backend that would error on a cls ask: asking it at all would
+        // fail a frame the f32 path decodes.
+        let mut backend =
+            SplitBackend::new(&["box1", "box2", "cls0", "cls1", "cls2"], true, true, 80);
+        backend.fail_cls_i8 = true;
+        let (dets, lent) = detect_split(backend);
+        assert_eq!(dets.unwrap(), ["person"]);
+        assert_eq!(asked(&lent, true), ["box0"]);
+        assert_eq!(asked(&lent, false), SPLIT_NAMES);
     }
 
     #[test]

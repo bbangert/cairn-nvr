@@ -401,9 +401,12 @@ impl InputTensor {
 /// outputs are not f32 it can lend in place (quantized codes, f16) converts
 /// them into f32 buffers the returned [`Tensors`] owns, and lends those: the
 /// uint8-IO path in [`onnxruntime`] dequantizes its outputs inside `run`
-/// exactly that way. A split head's six tensors are the exception: a runtime
-/// holding them as int8 can lend the codes through [`Tensors::get_i8`]
-/// instead, and the detector converts only what it reads.
+/// exactly that way. A runtime holding a split head's tensors as int8 can
+/// also lend the codes through [`Tensors::get_i8`], and the detector then
+/// converts only what it reads; `get` must still work for the same names,
+/// since a frame not offered all six falls back to it. Either way, have the
+/// output in host memory when `run` returns: a device-to-host sync done in
+/// `get` or `get_i8` would fall outside the latency the detector times.
 ///
 /// **`Send`, not `Sync`.** A detector moves between threads: `run_single` in
 /// `cli.rs` hands it to a spawned inference thread, and `cairn-ort` keeps each
@@ -459,14 +462,21 @@ pub trait Tensors {
     fn get(&self, name: &str) -> Result<Raw<'_>>;
 
     /// The tensor the model calls `name` as int8 codes, when the backend holds
-    /// it that way; `Ok(None)`, the default, when it does not.
+    /// it that way. `Ok(None)`, the default, is "not offered"; an `Err` fails
+    /// the frame, with no fallback.
     ///
-    /// Asked only for a split layout's six tensors, and the int8 decode is
-    /// taken only when all six are offered; one `None` puts the whole frame on
-    /// [`Tensors::get`]. The dims are the ones `get` would report, and the
-    /// detections are those of the codes dequantized by
-    /// [`RawI8::dequantize`], so a backend offers a tensor here only where
-    /// that is its value.
+    /// Asked only for a split layout's box and class tensors (`box0..box2`,
+    /// `cls0..cls2`). The frame is decoded from int8 only when all six are
+    /// offered, and then [`Tensors::get`] is not called for it; the first
+    /// `None` puts the whole frame on `get`.
+    ///
+    /// What is offered must be exactly `C * H * W` codes, dense NCHW, under
+    /// the dims `get` would report, each worth `(q - zero_point) * scale`
+    /// ([`RawI8::dequantize`]). A buffer of any other length, or a
+    /// quantization the decode cannot rank by code (a scale that is not
+    /// above 0, a zero point more than 65536 from some code, or a code whose
+    /// value is not finite), fails the frame it arrives on: none of this is
+    /// known at open.
     fn get_i8(&self, _name: &str) -> Result<Option<RawI8<'_>>> {
         Ok(None)
     }

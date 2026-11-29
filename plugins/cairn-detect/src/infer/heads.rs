@@ -61,9 +61,9 @@ impl<'a> RawI8<'a> {
         }
     }
 
-    /// `(q - zero_point) * scale` in f32. Every read of a code goes through
-    /// here, so "the same detections as dequantized `Raw`s" means dequantized
-    /// by this.
+    /// `(q - zero_point) * scale` in f32. Every code the decode turns into a
+    /// value goes through here (the class gate compares codes as they are), so
+    /// "the same detections as dequantized `Raw`s" means dequantized by this.
     ///
     /// The difference is taken in i64 so that no zero point can overflow it;
     /// wherever an i32 difference would not have, the result is the same.
@@ -366,59 +366,71 @@ fn require_values(have: usize, rows: usize, row: usize, dims: &[i64]) -> Result<
     Ok(())
 }
 
-/// What [`require_split`] reads off a tensor, in either element type.
-trait Extent {
-    fn dims(&self) -> &[i64];
-    fn values_len(&self) -> usize;
-}
-
-impl Extent for Raw<'_> {
-    fn dims(&self) -> &[i64] {
-        &self.dims
-    }
-    fn values_len(&self) -> usize {
-        self.values.len()
-    }
-}
-
-impl Extent for RawI8<'_> {
-    fn dims(&self) -> &[i64] {
-        &self.dims
-    }
-    fn values_len(&self) -> usize {
-        self.values.len()
-    }
-}
-
 /// Does every level of a split head carry the values its grid and channel
 /// counts say it is about to be indexed by?
-fn require_split<T: Extent>(
-    boxes: &[T; 3],
-    scores: &[T; 3],
+fn require_split(
+    boxes: &[Raw; 3],
+    scores: &[Raw; 3],
     box_channels: usize,
     nc: usize,
     size: InputSize,
 ) -> Result<()> {
     for (level, stride) in SPLIT_STRIDES.iter().enumerate() {
         let cells = (size.w / stride) * (size.h / stride);
-        let (boxes, scores) = (&boxes[level], &scores[level]);
-        require_values(boxes.values_len(), cells, box_channels, boxes.dims())?;
-        require_values(scores.values_len(), cells, nc, scores.dims())?;
+        require_values(
+            boxes[level].values.len(),
+            cells,
+            box_channels,
+            &boxes[level].dims,
+        )?;
+        require_values(scores[level].values.len(), cells, nc, &scores[level].dims)?;
     }
     Ok(())
 }
 
-/// Refuse any of the six whose quantization is not
-/// [`RawI8::order_preserving`], naming it as the split binds it. Only class
-/// codes are ranked, but a box tensor failing it has no real export's
-/// quantization either.
-fn require_quant(boxes: &[RawI8; 3], scores: &[RawI8; 3]) -> Result<()> {
-    for (role, tensors) in [("box", boxes), ("cls", scores)] {
-        for (level, tensor) in tensors.iter().enumerate() {
+/// [`require_split`] for int8, stricter in two ways, naming the tensor as the
+/// split binds it.
+///
+/// The length must be exactly `C * H * W`, not at least it: a runtime's own
+/// buffer is often stride-padded or in a native layout (NC1HWC2), and one lent
+/// under NCHW dims would index as plausible garbage. `Raw` keeps its
+/// at-least check, which backends already rely on.
+///
+/// The quantization must be [`RawI8::order_preserving`]. Only class codes are
+/// ranked, but a box tensor failing it has no real export's quantization
+/// either.
+fn require_i8(
+    boxes: &[RawI8; 3],
+    scores: &[RawI8; 3],
+    box_channels: usize,
+    nc: usize,
+    size: InputSize,
+) -> Result<()> {
+    for (level, stride) in SPLIT_STRIDES.iter().enumerate() {
+        let cells = (size.w / stride) * (size.h / stride);
+        for (role, tensor, channels) in [
+            ("box", &boxes[level], box_channels),
+            ("cls", &scores[level], nc),
+        ] {
+            let need = cells.checked_mul(channels).ok_or_else(|| {
+                anyhow!(
+                    "int8 output {role}{level} {:?} declares an impossible element count",
+                    tensor.dims
+                )
+            })?;
+            let have = tensor.values.len();
+            if have != need {
+                bail!(
+                    "int8 output {role}{level} {:?} needs exactly {need} codes, dense NCHW, \
+                     but carries {have}",
+                    tensor.dims
+                );
+            }
             if !tensor.order_preserving() {
                 bail!(
                     "int8 output {role}{level} has scale {} and zero point {}: the int8 decode \
-                     needs a scale above 0 under which every code keeps its own finite value",
+                     needs a scale above 0, a zero point within 65536 of every code, and \
+                     every code's value finite",
                     tensor.scale,
                     tensor.zero_point
                 );
@@ -428,8 +440,8 @@ fn require_quant(boxes: &[RawI8; 3], scores: &[RawI8; 3]) -> Result<()> {
     Ok(())
 }
 
-/// [`candidates_from`] for a split head's int8 tensors, under the same checks
-/// and to the same candidates the dequantized tensors would give.
+/// [`candidates_from`] for a split head's int8 tensors, to the same candidates
+/// the dequantized tensors would give, under [`require_i8`]'s stricter checks.
 fn candidates_from_i8(
     output: OutputSpec,
     raw: &Outputs<RawI8>,
@@ -439,8 +451,7 @@ fn candidates_from_i8(
 ) -> Result<Vec<Candidate>> {
     match (output.layout, raw) {
         (Layout::SplitDfl { nc, reg_max }, Outputs::Split { boxes, scores }) => {
-            require_split(boxes, scores, reg_max.saturating_mul(4), nc, size)?;
-            require_quant(boxes, scores)?;
+            require_i8(boxes, scores, reg_max.saturating_mul(4), nc, size)?;
             let nc = classes(output.layout, nc)?;
             Ok(split_head_i8(
                 boxes.each_ref(),
@@ -455,8 +466,7 @@ fn candidates_from_i8(
             ))
         }
         (Layout::SplitLtrb { nc }, Outputs::Split { boxes, scores }) => {
-            require_split(boxes, scores, 4, nc, size)?;
-            require_quant(boxes, scores)?;
+            require_i8(boxes, scores, 4, nc, size)?;
             let nc = classes(output.layout, nc)?;
             Ok(split_head_i8(
                 boxes.each_ref(),
@@ -815,7 +825,9 @@ fn split_head_i8(
     for ((stride, boxes), scores) in SPLIT_STRIDES.iter().zip(boxes).zip(scores) {
         let level = SplitLevel::new(size, *stride);
         let cells = level.cells;
-        let Some(lowest) = lowest_passing_code(scores, floors) else {
+        // `cells == 0` is skipped as the f32 loop over `0..cells` skips it,
+        // and because `chunks_exact(0)` would panic.
+        let Some(lowest) = lowest_passing_code(scores, floors).filter(|_| cells > 0) else {
             continue;
         };
         let planes = scores.values[..nc.get() * cells].chunks_exact(cells);
@@ -4379,5 +4391,109 @@ mod tests {
         )
         .unwrap_err();
         assert!(format!("{err:#}").contains("no int8 decode"), "{err:#}");
+    }
+
+    /// Decode `cls_quant` class tensors under ordinary box ones, or the error.
+    fn decode_cls_quant(
+        cls_quant: (i32, f32),
+        codes: impl FnMut(usize, usize) -> i8,
+    ) -> Result<QuantSplit, String> {
+        let box_quant = (-5, 0.11);
+        let quant = [
+            box_quant, box_quant, box_quant, cls_quant, cls_quant, cls_quant,
+        ];
+        let out = QuantSplit::new(TINY, NC, 16, quant, codes);
+        decode_output_i8(
+            out.spec(),
+            &out.raw_i8(),
+            &labels(),
+            &open(),
+            TINY,
+            &Projection::stretch(TINY),
+        )
+        .map(|_| out)
+        .map_err(|err| format!("{err:#}"))
+    }
+
+    #[test]
+    fn an_int8_zero_point_is_decoded_within_2_16_of_its_codes_and_refused_past_it() {
+        // At the bound from either side: every code 65,536 or nearer, and
+        // neighbours still a part in 65,536 apart. Ties, extremes and every
+        // code in between, against the f32 decode.
+        let mut rng = Rng(0x2545_f491_4f6c_dd1d);
+        for zero_point in [-65409, 65408] {
+            let out = decode_cls_quant((zero_point, 0.1), |tensor, _| {
+                if tensor < 3 {
+                    rng.bits() as i8
+                } else {
+                    rng.pick(&[i8::MIN, -1, 0, 0, i8::MAX, i8::MAX])
+                }
+            })
+            .unwrap_or_else(|err| panic!("zero point {zero_point}: {err}"));
+            assert_int8_is_dequantized(&out, &open());
+        }
+
+        // Far enough past that f32 holds the difference exactly but rounds
+        // neighbouring codes' values to one: the case the bound exists for,
+        // where ranking by code would break ties differently from argmax.
+        let zero_point = (1 << 24) - 128;
+        let probe = RawI8::new(Vec::new(), &[], zero_point, 0.1);
+        let collide = |q: i8| probe.dequantize(q) == probe.dequantize(q + 1);
+        assert!((i8::MIN..i8::MAX).any(collide));
+        let err = decode_cls_quant((zero_point, 0.1), |_, _| 0).err();
+        assert!(
+            err.is_some_and(|err| err.contains("cls0")),
+            "zero point 2^24 - 128 decoded"
+        );
+
+        // One past the bound, either side.
+        for zero_point in [-65410, 65409] {
+            let err = decode_cls_quant((zero_point, 0.1), |_, _| 0).err();
+            let refused = err.is_some_and(|err| err.contains("cls0") && err.contains("65536"));
+            assert!(refused, "zero point {zero_point} decoded");
+        }
+    }
+
+    #[test]
+    fn an_int8_tensor_longer_than_its_dims_is_refused_not_read_as_nchw() {
+        // What a stride-padded or NC1HWC2 buffer lent under NCHW dims looks
+        // like: the dims fit, the codes are more than they cover.
+        let quant = [(-128, 1.0 / 255.0); 6];
+        let out = QuantSplit::new(TINY, NC, 16, quant, |_, _| 0);
+        let padded: Vec<i8> = vec![0; NC * 4 * 4 + 16];
+        let Outputs::Split { boxes, mut scores } = out.raw_i8() else {
+            unreachable!()
+        };
+        scores[1].values = &padded;
+        let err = decode_output_i8(
+            out.spec(),
+            &Outputs::Split { boxes, scores },
+            &labels(),
+            &open(),
+            TINY,
+            &Projection::stretch(TINY),
+        )
+        .unwrap_err();
+        let err = format!("{err:#}");
+        assert!(
+            err.contains("cls1") && err.contains("exactly 48") && err.contains("carries 64"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn an_int8_level_with_no_cells_is_skipped_not_a_panic() {
+        let tensor = RawI8::new(vec![1, NC as i64, 0, 0], &[], -128, 1.0 / 255.0);
+        let nc = NonZeroUsize::new(NC).expect("NC is nonzero");
+        let floors = class_floors(nc, &labels(), &open());
+        let candidates = split_head_i8(
+            [&tensor; 3],
+            [&tensor; 3],
+            nc,
+            InputSize { w: 0, h: 0 },
+            &floors,
+            |_, _, _| unreachable!("there is no cell to read a box for"),
+        );
+        assert!(candidates.is_empty());
     }
 }

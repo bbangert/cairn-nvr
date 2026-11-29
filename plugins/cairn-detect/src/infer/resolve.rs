@@ -30,13 +30,12 @@ use super::profile::{
 /// The notes explaining *why* a given sentence is worded as it is sit on the
 /// variants below.
 ///
-/// `anyhow` owns the boundary, and the conversion into it happens at **four**
-/// sites, not one: `Detector::with_backend` once at startup, and per frame
+/// `anyhow` owns the boundary, and the conversion into it happens at more
+/// than one site: `Detector::with_backend` once at startup, and per frame
 /// `Detector::detect` (`with_context` on [`fit_output`]) and whichever of
-/// `heads::decode_output` and `heads::decode_output_i8` reads the frame (`?`
-/// on [`validate_layout`]). An audit that reads only the first misses the
-/// three that run per frame. All four are
-/// inside `infer` — `ResolveError` is
+/// `heads::decode_output` and `heads::decode_output_i8` reads that frame (`?`
+/// on [`validate_layout`]). An audit that reads only the startup one misses
+/// the per-frame ones. All of them are inside `infer` — `ResolveError` is
 /// `pub(super)`, so no typed error ever leaves the module tree.
 /// [`ProfileMismatch`] is the one variant that wraps another, and its
 /// `#[source]` is what makes an `err.chain()` at those boundaries read
