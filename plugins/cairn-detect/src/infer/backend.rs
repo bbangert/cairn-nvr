@@ -10,10 +10,11 @@
 //! No SDK type appears in a signature here. A backend reports its model as
 //! [`ModelIo`] — a name, a size, a batch, the input's element kind, the uint8
 //! outputs, the input layout and a [`Declared`] per output — and answers a
-//! run with [`Raw`] tensors, dims plus floats. Both of those types predate this
-//! module and neither mentions `ort`, which is what let the seam go in without
-//! touching sniffing, sizing or decode. The one place ort types still reach
-//! outside [`onnxruntime`] is `resolve`'s trio of `ort::value::ValueType`
+//! run with [`Raw`] tensors, dims plus floats — and, for a split head, with
+//! [`RawI8`] ones too where it holds them as int8. `ModelIo` and `Raw` predate
+//! this module and neither mentions `ort`, which is what let the seam go in
+//! without touching sniffing, sizing or decode. The one place ort types still
+//! reach outside [`onnxruntime`] is `resolve`'s trio of `ort::value::ValueType`
 //! readers, `declared_input_size`/`declared_input_batch`/`static_output_dims`: the ort backend
 //! calls them to fill its [`ModelIo`], and a board library's backend fills the
 //! same struct from its own runtime's metadata — those readers are private to
@@ -34,7 +35,7 @@ use anyhow::{bail, Result};
 
 use super::encoding::{TensorLayout, TensorValues};
 use super::geometry::InputSize;
-use super::heads::Raw;
+use super::heads::{Raw, RawI8};
 use super::qparams::IoQuant;
 use super::resolve::Declared;
 
@@ -329,9 +330,10 @@ pub struct ModelIo {
     /// they do not, and a split layout by exact name (`box0..box2`,
     /// `cls0..cls2`), so a backend reports the names the artifact carries.
     /// Without `--model-profile` the profile is sniffed from
-    /// these dims, and the bound names are what [`Tensors::get`] is asked
-    /// for. [`Declared::dims`] `None` defers the class count to the first
-    /// run's [`Raw::dims`] and gives the sniff nothing to match.
+    /// these dims, and the bound names are what [`Tensors::get`] (and, for a
+    /// split layout, [`Tensors::get_i8`]) is asked for. [`Declared::dims`]
+    /// `None` defers the class count to the dims of the first run's tensors
+    /// and gives the sniff nothing to match.
     pub outputs: Vec<Declared>,
     /// What the input tensor's elements are. Read at open, so an artifact
     /// and a qparams sidecar that disagree fail while the operator is
@@ -341,7 +343,9 @@ pub struct ModelIo {
     /// The declared outputs whose element type is uint8, by name. Must match
     /// the sidecar's `outputs` keys exactly, and listing one commits the
     /// backend to dequantizing it: [`Raw::values`] is f32 whatever the model
-    /// emitted.
+    /// emitted. The int8 a backend offers through [`Tensors::get_i8`] is
+    /// another matter, carrying its own quantization, and neither this list
+    /// nor the sidecar describes it.
     pub u8_outputs: Vec<String>,
     /// The order the backend wants the input's values in. The detector copies
     /// it into its resolved [`InputSpec`](super::InputSpec), which is what the
@@ -397,7 +401,9 @@ impl InputTensor {
 /// outputs are not f32 it can lend in place (quantized codes, f16) converts
 /// them into f32 buffers the returned [`Tensors`] owns, and lends those: the
 /// uint8-IO path in [`onnxruntime`] dequantizes its outputs inside `run`
-/// exactly that way.
+/// exactly that way. A split head's six tensors are the exception: a runtime
+/// holding them as int8 can lend the codes through [`Tensors::get_i8`]
+/// instead, and the detector converts only what it reads.
 ///
 /// **`Send`, not `Sync`.** A detector moves between threads: `run_single` in
 /// `cli.rs` hands it to a spawned inference thread, and `cairn-ort` keeps each
@@ -451,6 +457,19 @@ pub trait Tensors {
     /// for. Roles are looked up by name, never by position, so a family with
     /// several outputs never depends on the order the export listed them in.
     fn get(&self, name: &str) -> Result<Raw<'_>>;
+
+    /// The tensor the model calls `name` as int8 codes, when the backend holds
+    /// it that way; `Ok(None)`, the default, when it does not.
+    ///
+    /// Asked only for a split layout's six tensors, and the int8 decode is
+    /// taken only when all six are offered; one `None` puts the whole frame on
+    /// [`Tensors::get`]. The dims are the ones `get` would report, and the
+    /// detections are those of the codes dequantized by
+    /// [`RawI8::dequantize`], so a backend offers a tensor here only where
+    /// that is its value.
+    fn get_i8(&self, _name: &str) -> Result<Option<RawI8<'_>>> {
+        Ok(None)
+    }
 }
 
 #[cfg(test)]
