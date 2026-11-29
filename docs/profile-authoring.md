@@ -72,7 +72,8 @@ model:                     # one artifact path per backend, not one model
   onnx: models/yolox_tiny.onnx
   qnn: models/yolox_tiny-qdq-a8.onnx
 model_profile: yolox       # the detector family, from the Rust catalog
-input_size: 416            # square N; the model's own geometry when omitted
+input_size: 416            # N square, or WxH (640x384); the model's own
+                           # geometry when omitted
 decoder: auto              # the *video* decode path — not the backend
 labels: models/coco.names  # class names, indexed positionally
 fps_band: [2, 4]           # declared, not measured
@@ -87,6 +88,13 @@ tracking:                  # the stage list, plus band-tuned tracker bounds
   max_live_tracks: 128
   stationary_after_ms: 10000
 ```
+
+`input_size:` is a positive integer for a square input, or `<W>x<H>` (lower-case
+`x`, no spaces, width first) for a rectangle; config load refuses anything else,
+`640x640` included, so each size has one spelling.
+For the YOLO families whose output grid the engine checks (`yolox`'s grid
+layout and the split heads), both sides must be multiples of 32, the coarsest
+stride, or the engine refuses the size when it opens the model.
 
 Paths are taken **verbatim** and resolved by the OS against the working
 directory cairn itself was started from — where config load checks them and
@@ -166,7 +174,8 @@ model_ladder:
   - model:
       qnn: data/models/yolo26m-qdq-a16.onnx
     model_profile: yolo26      # per-rung; omitted, the top-level one stands
-    input_size: 640            # per-rung — 640 and 416 rungs are the norm
+    input_size: 640            # per-rung — 640 and 416 rungs are the norm;
+                               # a rectangle is `640x384`
     engine_budget: 18.5        # passes/s — provisional bench arithmetic
                                # until the rung's boundary ladder run
     pack: yolo26m              # skipped (with a warning) until installed
