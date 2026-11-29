@@ -22,9 +22,12 @@
 //! this is the shipping decode's, not the model's at COCO's usual 100 or 300
 //! detections.
 //!
+//! `--input-size` (`N` or `WxH`) is optional; absent, the model's own declared
+//! size or the family's default stands.
+//!
 //! ```text
 //! cargo run --release --example coco_dets -- --model v9-t-fused.onnx \
-//!   --model-profile yolov9split --labels coco.names \
+//!   --model-profile yolov9split --labels coco.names --input-size 640x384 \
 //!   --min-score-json '{"default": 0.001}' --manifest frames.txt --out dets.ndjson
 //! ```
 
@@ -47,6 +50,10 @@ struct Args {
     model_profile: Option<ModelProfile>,
     #[arg(long)]
     labels: PathBuf,
+    /// `N` or `WxH`, as the binary's flag: a model exported with dynamic axes,
+    /// or a rectangular rung, has no declared size to read.
+    #[arg(long, value_parser = InputSize::parse)]
+    input_size: Option<InputSize>,
     /// As the binary's flag. Its `default` is 0.5 when absent — the shipping
     /// floor, far too high to score AP at.
     #[arg(long, default_value = "{}")]
@@ -66,7 +73,7 @@ fn main() -> Result<()> {
     let mut detector = Detector::open(
         &args.model,
         BackendKind::Ort,
-        None,
+        args.input_size,
         args.model_profile,
         &labels,
         false,

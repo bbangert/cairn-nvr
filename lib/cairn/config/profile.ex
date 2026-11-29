@@ -53,7 +53,7 @@ defmodule Cairn.Config.Profile do
                              # needs (its capability's cpu_twin)
     onnx: models/yolox_nano.onnx
   model_profile: yolox       # Rust catalog family name
-  input_size: 416
+  input_size: 416            # square N, or WxH (640x384) for a rectangle
   decoder: auto              # the video decode path, not the backend
   labels: models/coco.names
   fps_band: [4, 8]           # declared, not measured (D-P5)
@@ -571,7 +571,7 @@ defmodule Cairn.Config.Profile do
       acc
       |> check_name(raw, name)
       |> check_backend(raw, name)
-      |> check_pos_int(raw, "input_size", name)
+      |> check_input_size(raw, name)
       |> check_fps_band(raw, name)
       |> check_sample_fps(raw, name)
       |> check_tracking(raw, name)
@@ -1007,7 +1007,7 @@ defmodule Cairn.Config.Profile do
     |> Config.warn_unknown(Map.get(rung, "model"), model_keys(), "#{where} model")
     |> check_rung_model(rung, index, backend, name)
     |> check_rung_fetch(rung, index, backend, name, source)
-    |> check_pos_int(rung, "input_size", name, "model_ladder rung #{index} input_size")
+    |> check_input_size(rung, name, "model_ladder rung #{index} input_size")
     |> check_rung_required(rung, "input_size", index, name)
     |> check_rung_budget(rung, index, name)
     |> check_rung_pack(rung, index, name)
@@ -1182,9 +1182,9 @@ defmodule Cairn.Config.Profile do
     end
   end
 
-  # `check_pos_int/5` says nothing about an absent key (top-level fields are
+  # `check_input_size/4` says nothing about an absent key (top-level fields are
   # optional); a rung's `input_size` is not. Tested by value, not key
-  # presence: a bare `input_size:` parses to nil, which check_pos_int also
+  # presence: a bare `input_size:` parses to nil, which check_input_size also
   # reads as absent — key presence here would let it through undeclared.
   defp check_rung_required(acc, rung, key, index, name) do
     Config.check(
@@ -1465,7 +1465,7 @@ defmodule Cairn.Config.Profile do
     end
   end
 
-  defp check_pos_int(acc, raw, key, name, label \\ nil) do
+  defp check_pos_int(acc, raw, key, name, label) do
     case Map.get(raw, key) do
       nil ->
         acc
@@ -1476,9 +1476,39 @@ defmodule Cairn.Config.Profile do
       other ->
         Config.add_error(
           acc,
-          "profile #{name}: #{label || key} must be a positive integer, got #{inspect(other)}"
+          "profile #{name}: #{label} must be a positive integer, got #{inspect(other)}"
         )
     end
+  end
+
+  # Stricter than the crate's `InputSize::parse` (which also takes `X`, padding
+  # and a `+` sign): the value is stored verbatim and compared by `==` for
+  # restart detection, so one spelling per size keeps `"640x384"` and
+  # `"640X384"` from being a spurious change.
+  defp check_input_size(acc, raw, name, label \\ "input_size") do
+    case Map.get(raw, "input_size") do
+      nil ->
+        acc
+
+      value when is_integer(value) and value > 0 ->
+        acc
+
+      value when is_binary(value) ->
+        if Regex.match?(~r/\A[1-9][0-9]*x[1-9][0-9]*\z/, value),
+          do: acc,
+          else: input_size_error(acc, name, label, value)
+
+      other ->
+        input_size_error(acc, name, label, other)
+    end
+  end
+
+  defp input_size_error(acc, name, label, value) do
+    Config.add_error(
+      acc,
+      "profile #{name}: #{label} must be a positive integer (square) or \"<W>x<H>\" " <>
+        "with positive integers W and H, got #{inspect(value)}"
+    )
   end
 
   defp check_fps_band(acc, raw, name) do

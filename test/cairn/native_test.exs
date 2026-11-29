@@ -117,6 +117,15 @@ defmodule Cairn.NativeTest do
       refute "--decoder" in argv
     end
 
+    test "a rectangular input_size reaches the config and the argv unchanged" do
+      {:ok, config} = Config.normalize(model: "m.onnx", input_size: "640x384")
+      assert config.input_size == "640x384"
+      assert value_of(Config.to_argv(config), "--input-size") == "640x384"
+
+      {:ok, config} = Config.normalize(model: "m.onnx", input_size: 416)
+      assert config.input_size == "416"
+    end
+
     defp value_of(argv, flag) do
       case Enum.find_index(argv, &(&1 == flag)) do
         nil -> nil

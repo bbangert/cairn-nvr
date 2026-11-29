@@ -3593,6 +3593,103 @@ defmodule Cairn.ConfigTest do
     end
   end
 
+  describe "input_size" do
+    defp single_yaml(size_line) do
+      """
+      backend: ort
+      model:
+        onnx: #{@stub_onnx}
+      #{size_line}
+      """
+    end
+
+    defp rung_yaml(size) do
+      String.replace(ladder_yaml(), "input_size: 416", "input_size: #{size}")
+    end
+
+    defp single_profile(size_line) do
+      dir = tmp_profile_dir("single", single_yaml(size_line))
+      map = Map.put(base_map(), "profile_dirs", [dir])
+      map = Map.put(map, "plugins", %{"det" => %{"profile" => "single"}})
+      map = update_in(map, ["cameras", Access.all()], &Map.put(&1, "plugin", "det"))
+      Config.from_map(map)
+    end
+
+    test "a profile may declare a rectangle, stored verbatim" do
+      assert {:ok, config, _warnings} = single_profile("input_size: 640x384")
+      [%{profile: profile}] = config.plugin_groups
+      assert profile.input_size == "640x384"
+      assert {:ok, %{input_size: "640x384"}} = Config.native_model_config(config)
+    end
+
+    test "a profile's integer input_size stays an integer" do
+      assert {:ok, config, _warnings} = single_profile("input_size: 416")
+      [%{profile: profile}] = config.plugin_groups
+      assert profile.input_size == 416
+    end
+
+    test "a rung may declare a rectangle, and the ladder lowers it as the string" do
+      dir = tmp_profile_dir("ladder", rung_yaml("640x384"))
+      assert {:ok, config, _warnings} = Config.from_map(ladder_map(10, dir))
+      [%{profile: profile}] = config.plugin_groups
+
+      assert profile.resolved_rung.input_size == "640x384"
+      assert profile.input_size == "640x384"
+      assert {:ok, %{input_size: "640x384"}} = Config.native_model_config(config)
+    end
+
+    test "a rung's size changing from 640 to 640x384 is a different resolved rung" do
+      load = fn size ->
+        dir = tmp_profile_dir("ladder", rung_yaml(size))
+        assert {:ok, config, _warnings} = Config.from_map(ladder_map(10, dir))
+        config
+      end
+
+      {old, new} = {load.("640"), load.("640x384")}
+
+      assert Config.resolved_rung(old, hd(old.cameras)) !=
+               Config.resolved_rung(new, hd(new.cameras))
+
+      assert Config.resolved_rung(new, hd(new.cameras)).input_size == "640x384"
+    end
+
+    test "a malformed input_size is refused, naming the forms and the value" do
+      for bad <- [
+            ~s("640x"),
+            ~s("x384"),
+            ~s("0x384"),
+            ~s("640x0"),
+            ~s("640X384"),
+            ~s("640.0"),
+            ~s("640 x 384"),
+            ~s("+640x384"),
+            ~s("640"),
+            "-1",
+            "0",
+            "[640, 384]"
+          ] do
+        assert {:error, errors} = single_profile("input_size: #{bad}"),
+               "profile-level #{bad} was accepted"
+
+        assert Enum.any?(
+                 errors,
+                 &(&1 =~ "input_size must be a positive integer (square) or \"<W>x<H>\"" and
+                     &1 =~ "got ")
+               ),
+               "profile-level #{bad}: #{inspect(errors)}"
+
+        errors = ladder_errors(rung_yaml(bad))
+
+        assert Enum.any?(
+                 errors,
+                 &(&1 =~ "model_ladder rung 3 input_size must be a positive integer (square)" and
+                     &1 =~ "got ")
+               ),
+               "rung-level #{bad}: #{inspect(errors)}"
+      end
+    end
+  end
+
   describe "windows/2 and retention_days/3" do
     test "camera overrides win over globals" do
       {:ok, config, _} =
