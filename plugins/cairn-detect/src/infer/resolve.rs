@@ -30,12 +30,12 @@ use super::profile::{
 /// The notes explaining *why* a given sentence is worded as it is sit on the
 /// variants below.
 ///
-/// `anyhow` owns the boundary, and the conversion into it happens at **three**
-/// sites, not one: `Detector::with_backend` once at startup, and per frame both
-/// `Detector::detect` (`with_context` on [`fit_output`]) and
-/// `heads::decode_output` (`?` on [`validate_layout`]). An audit that reads
-/// only the first misses the two that run on every frame. All three are
-/// inside `infer` — `ResolveError` is
+/// `anyhow` owns the boundary, and the conversion into it happens at more
+/// than one site: `Detector::with_backend` once at startup, and per frame
+/// `Detector::detect` (`with_context` on [`fit_output`]) and whichever of
+/// `heads::decode_output` and `heads::decode_output_i8` reads that frame (`?`
+/// on [`validate_layout`]). An audit that reads only the startup one misses
+/// the per-frame ones. All of them are inside `infer` — `ResolveError` is
 /// `pub(super)`, so no typed error ever leaves the module tree.
 /// [`ProfileMismatch`] is the one variant that wraps another, and its
 /// `#[source]` is what makes an `err.chain()` at those boundaries read
@@ -753,7 +753,7 @@ pub(super) fn resolve_profile(
         // first real output. This covers the multi-tensor families as well as
         // the one-tensor ones: `bind` has already settled the roles above — by
         // shape where the export pins them, by name where it pins nothing (a
-        // split head is always bound by name) — and `decode_output` re-checks
+        // split head is always bound by name) — and the decode re-checks
         // the layout against the real dims on every frame, so a deferral that
         // guessed wrong fails on the first output rather than decoding it.
         None => None,
@@ -1458,9 +1458,9 @@ mod tests {
         // The two are not interchangeable — `fit_layout` discriminates between
         // kinds and says what a kind expects, this one re-checks a kind already
         // settled and states it — and that difference exists only in the
-        // message. `validate_layout`'s only caller is `heads::decode_output`,
-        // which `?`s the error straight into `anyhow`, so nothing downstream
-        // observes which variant it was.
+        // message. `validate_layout`'s only callers are `heads::decode_output` and
+        // `heads::decode_output_i8`, which `?` the error straight into `anyhow`, so
+        // nothing downstream observes which variant it was.
         //
         // Constructing the wrong one used to compile and pass every test; the
         // field names now differ (`proposed` vs `layout`), so it is `E0559` at

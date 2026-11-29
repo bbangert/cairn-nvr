@@ -60,9 +60,10 @@ impl fmt::Display for InputSizeSource {
 /// Generic over what is carried so a layout's role structure is stated exactly
 /// once and then reused at every stage: `Outputs<()>` is the role set itself,
 /// `Outputs<Declared>` is what the export offers for those roles,
-/// `Outputs<Vec<i64>>` their shapes, `Outputs<Raw>` the tensors a decode
-/// reads. A single-output family never mentions any of this — its layout says
-/// [`Outputs::One`] and everything downstream keeps working on one tensor.
+/// `Outputs<Vec<i64>>` their shapes, `Outputs<Raw>` (or, for a split head,
+/// `Outputs<RawI8>`) the tensors a decode reads. A single-output family never
+/// mentions any of this — its layout says [`Outputs::One`] and everything
+/// downstream keeps working on one tensor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outputs<T> {
     /// One tensor, whatever the export calls it. Every grid, raw-classes and
@@ -175,7 +176,10 @@ pub enum Layout {
     ///
     /// The cut exists because the DFL decode does not survive INT8 on the NPU
     /// these exports target; the host runs it, and only for cells that already
-    /// cleared a class floor.
+    /// cleared a class floor. A backend may hand the six tensors over as the
+    /// int8 codes its NPU wrote ([`super::RawI8`]); the decode then
+    /// dequantizes a cell's winning class score only where its code could
+    /// clear a floor, and its box logits only where it does.
     SplitDfl { nc: usize, reg_max: usize },
     /// The same split with `reg_max` 1: the box tensor is `[1, 4, H, W]` and
     /// its channels already are the l, t, r, b distances in stride units

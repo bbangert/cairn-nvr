@@ -11,11 +11,11 @@ use crate::note;
 
 use super::backend::onnxruntime::{OrtBackend, QnnBackend};
 use super::backend::{
-    Backend, BackendKind, InputElement, InputTensor, ModelIo, QnnOptions, SessionOptions,
+    Backend, BackendKind, InputElement, InputTensor, ModelIo, QnnOptions, SessionOptions, Tensors,
 };
 use super::encoding::TensorValues;
 use super::geometry::{InputSize, Projection};
-use super::heads::{decode_output, Raw};
+use super::heads::{decode_output, decode_output_i8, Raw, RawI8};
 use super::labels::{check_label_count, Labels, ScoreFloors};
 use super::profile::InputSpec;
 use super::profile::{InputSizeSource, ModelProfile, OutputSpec, Outputs};
@@ -277,9 +277,11 @@ impl Detector {
         // Timed around `run` alone — the model pass plus the copy of this
         // frame's values into the session's input (plus, for a uint8-IO
         // artifact, the output dequant the graph's stripped DequantizeLinear
-        // used to do), no decode — so the number compares across backends
-        // and across the float/u8 contracts. `name` is read first: the
-        // returned tensors keep `backend` mutably borrowed.
+        // used to do), no decode. A frame decoded from int8 does its
+        // dequantization in the decode instead, outside the number, which
+        // then leaves out a cost the uint8-IO path counts inside it.
+        // `name` is read first: the returned tensors keep `backend` mutably
+        // borrowed.
         let name = self.backend.descriptor().name;
         let started = Instant::now();
         let tensors = self.backend.run(input)?;
@@ -290,27 +292,35 @@ impl Detector {
             .record(elapsed, name);
         // Extract every role this profile reads, by the name settled at
         // startup, so a multi-tensor family never depends on output ordering.
-        let raw: Outputs<Raw> = match &self.outputs {
-            Outputs::One(name) => Outputs::One(tensors.get(name)?),
-            Outputs::BoxesAndLogits { boxes, logits } => Outputs::BoxesAndLogits {
+        let tensors = &*tensors;
+        let fetched = match &self.outputs {
+            Outputs::One(name) => Fetched::F32(Outputs::One(tensors.get(name)?)),
+            Outputs::BoxesAndLogits { boxes, logits } => Fetched::F32(Outputs::BoxesAndLogits {
                 boxes: tensors.get(boxes)?,
                 logits: tensors.get(logits)?,
-            },
+            }),
+            // All six as int8 or all six as f32: the int8 decode takes no
+            // mixture, so the first tensor the backend does not offer that
+            // way puts the frame on the f32 path, and nothing more is asked
+            // for as int8.
             Outputs::Split { boxes, scores } => {
-                let levels = |names: &[String; 3]| -> Result<[Raw; 3]> {
-                    Ok([
-                        tensors.get(&names[0])?,
-                        tensors.get(&names[1])?,
-                        tensors.get(&names[2])?,
-                    ])
+                let int8 = match levels_i8(tensors, boxes)? {
+                    Some(boxes) => levels_i8(tensors, scores)?.map(|scores| (boxes, scores)),
+                    None => None,
                 };
-                Outputs::Split {
-                    boxes: levels(boxes)?,
-                    scores: levels(scores)?,
+                match int8 {
+                    Some((boxes, scores)) => Fetched::I8(Outputs::Split { boxes, scores }),
+                    None => Fetched::F32(Outputs::Split {
+                        boxes: levels(tensors, boxes)?,
+                        scores: levels(tensors, scores)?,
+                    }),
                 }
             }
         };
-        let shapes = raw.map(|tensor| tensor.dims.clone());
+        let shapes = match &fetched {
+            Fetched::F32(raw) => raw.map(|tensor| tensor.dims.clone()),
+            Fetched::I8(raw) => raw.map(|tensor| tensor.dims.clone()),
+        };
         let output = match self.output {
             Some(output) => output,
             None => {
@@ -322,8 +332,39 @@ impl Detector {
                 output
             }
         };
-        decode_output(output, &raw, labels, floors, self.input_size, &projection)
+        let size = self.input_size;
+        match &fetched {
+            Fetched::F32(raw) => decode_output(output, raw, labels, floors, size, &projection),
+            Fetched::I8(raw) => decode_output_i8(output, raw, labels, floors, size, &projection),
+        }
     }
+}
+
+/// One run's tensors for the profile's roles, in the element type the decode
+/// will read them as.
+enum Fetched<'t> {
+    F32(Outputs<Raw<'t>>),
+    I8(Outputs<RawI8<'t>>),
+}
+
+fn levels<'t>(tensors: &'t dyn Tensors, names: &[String; 3]) -> Result<[Raw<'t>; 3]> {
+    Ok([
+        tensors.get(&names[0])?,
+        tensors.get(&names[1])?,
+        tensors.get(&names[2])?,
+    ])
+}
+
+/// `None` as soon as one of the three is not offered as int8.
+fn levels_i8<'t>(tensors: &'t dyn Tensors, names: &[String; 3]) -> Result<Option<[RawI8<'t>; 3]>> {
+    let mut offered = Vec::with_capacity(3);
+    for name in names {
+        let Some(tensor) = tensors.get_i8(name)? else {
+            return Ok(None);
+        };
+        offered.push(tensor);
+    }
+    Ok(offered.try_into().ok())
 }
 
 /// A uint8-IO artifact and its sidecar must describe each other exactly,
@@ -630,6 +671,227 @@ mod tests {
         run(&mut second, 1);
         assert_eq!(seen(&first), (0, 100));
         assert_eq!(seen(&second), (0, 100));
+    }
+
+    /// What a split fake lent, in call order: `(name, as int8)`.
+    type Lent = std::sync::Arc<std::sync::Mutex<Vec<(String, bool)>>>;
+
+    /// A name, its dims, its f32 values and its int8 codes.
+    type SplitTensor = (String, Vec<i64>, Vec<f32>, Vec<i8>);
+
+    /// A yolov8split-shaped model at 64x64, whose f32 tensors carry one
+    /// `person` and whose int8 ones one `bicycle`, so the detection says
+    /// which path decoded it. `int8` names the tensors it offers as int8,
+    /// `f32` whether it lends any as f32 at all, `declared` whether its
+    /// output dims are static.
+    struct SplitBackend {
+        io: ModelIo,
+        tensors: Vec<SplitTensor>,
+        int8: Vec<&'static str>,
+        /// Fail any int8 ask for a class tensor.
+        fail_cls_i8: bool,
+        f32: bool,
+        lent: Lent,
+    }
+
+    const SPLIT_NAMES: [&str; 6] = ["box0", "box1", "box2", "cls0", "cls1", "cls2"];
+    const SPLIT_SIZE: InputSize = InputSize { w: 64, h: 64 };
+    /// Codes under `(-128, 1/255)`: `i8::MIN` is 0.0, `i8::MAX` is 1.0.
+    const SPLIT_QUANT: (i32, f32) = (-128, 1.0 / 255.0);
+
+    impl SplitBackend {
+        fn new(int8: &[&'static str], f32: bool, declared: bool, nc: usize) -> Self {
+            let mut tensors = Vec::new();
+            let mut outputs = Vec::new();
+            for (i, name) in SPLIT_NAMES.into_iter().enumerate() {
+                let side = 64 / [8, 16, 32][i % 3];
+                let channels = if i < 3 { 64 } else { nc };
+                let dims = vec![1, channels as i64, side as i64, side as i64];
+                let len = channels * side * side;
+                // Every value 0 either way, which as box logits is uniform:
+                // 7.5 strides each side.
+                let (mut values, mut codes) = (vec![0.0; len], vec![i8::MIN; len]);
+                if i == 3 {
+                    // cell (4, 4) of the 8x8 level: person in f32,
+                    // bicycle in int8
+                    values[4 * 8 + 4] = 0.9;
+                    codes[64 + 4 * 8 + 4] = i8::MAX;
+                }
+                outputs.push(Declared {
+                    name: name.to_string(),
+                    dims: declared.then(|| dims.clone()),
+                });
+                tensors.push((name.to_string(), dims, values, codes));
+            }
+            Self {
+                io: ModelIo {
+                    input_name: "images".to_string(),
+                    declared_input_size: Some(SPLIT_SIZE),
+                    declared_input_batch: Some(1),
+                    outputs,
+                    input_element: InputElement::F32,
+                    u8_outputs: Vec::new(),
+                    input_layout: TensorLayout::Nchw,
+                },
+                tensors,
+                int8: int8.to_vec(),
+                fail_cls_i8: false,
+                f32,
+                lent: Lent::default(),
+            }
+        }
+    }
+
+    struct SplitTensors<'a>(&'a SplitBackend);
+
+    impl SplitTensors<'_> {
+        fn find(&self, name: &str, int8: bool) -> &SplitTensor {
+            self.0.lent.lock().unwrap().push((name.to_string(), int8));
+            self.0
+                .tensors
+                .iter()
+                .find(|(n, ..)| n == name)
+                .expect("only the six are asked for")
+        }
+    }
+
+    impl Tensors for SplitTensors<'_> {
+        fn get(&self, name: &str) -> Result<Raw<'_>> {
+            let (_, dims, values, _) = self.find(name, false);
+            if !self.0.f32 {
+                bail!("{name} is int8 only");
+            }
+            Ok(Raw {
+                dims: dims.clone(),
+                values,
+            })
+        }
+
+        fn get_i8(&self, name: &str) -> Result<Option<RawI8<'_>>> {
+            let (_, dims, _, codes) = self.find(name, true);
+            if self.0.fail_cls_i8 && name.starts_with("cls") {
+                bail!("{name} was asked for as int8 after a box tensor was not offered");
+            }
+            let offered = self.0.int8.contains(&name);
+            let (zero_point, scale) = SPLIT_QUANT;
+            Ok(offered.then(|| RawI8::new(dims.clone(), codes, zero_point, scale)))
+        }
+    }
+
+    impl Backend for SplitBackend {
+        fn open(_: &Path, _: &SessionOptions) -> Result<Self> {
+            unreachable!("built directly")
+        }
+        fn descriptor(&self) -> &'static Descriptor {
+            static FAKE: Descriptor = Descriptor {
+                name: "fake-split",
+                capabilities: Capabilities {
+                    supports_fused_nms: false,
+                    supports_dynamic_shapes: true,
+                    artifact: ".fake",
+                },
+            };
+            &FAKE
+        }
+        fn io(&self) -> &ModelIo {
+            &self.io
+        }
+        fn run(&mut self, _: InputTensor) -> Result<Box<dyn Tensors + '_>> {
+            Ok(Box::new(SplitTensors(self)))
+        }
+    }
+
+    /// One frame through a detector on `backend`: the labels it detected,
+    /// and what the backend lent for them.
+    fn detect_split(backend: SplitBackend) -> (Result<Vec<String>>, Vec<(String, bool)>) {
+        use super::super::catalog::YOLOV8_SPLIT;
+        use super::super::geometry::ResizePolicy;
+
+        let lent = std::sync::Arc::clone(&backend.lent);
+        // 80 names, so a class count the int8 dims settle is held to them
+        let mut names: Vec<String> = (0..80).map(|id| id.to_string()).collect();
+        (names[0], names[1]) = ("person".into(), "bicycle".into());
+        let labels = Labels(names);
+        let opened = Detector::with_backend(
+            Box::new(backend),
+            Path::new("m.fake"),
+            None,
+            Some(YOLOV8_SPLIT),
+            &labels,
+            false,
+            None,
+        );
+        let mut detector = match opened {
+            Ok(detector) => detector,
+            Err(err) => panic!("{err:#}"),
+        };
+        let projection = ResizePolicy::Stretch.project(SPLIT_SIZE, SPLIT_SIZE);
+        let floors = ScoreFloors::parse("{}").unwrap();
+        let tensor = TensorValues::F32(vec![0.0; SPLIT_SIZE.tensor_len()]);
+        let dets = detector
+            .detect(tensor, projection, &labels, &floors)
+            .map(|dets| dets.into_iter().map(|det| det.label).collect());
+        let lent = lent.lock().unwrap().clone();
+        (dets, lent)
+    }
+
+    fn asked(lent: &[(String, bool)], int8: bool) -> Vec<&str> {
+        lent.iter()
+            .filter(|(_, i8)| *i8 == int8)
+            .map(|(name, _)| name.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn a_split_head_offered_all_six_tensors_as_int8_decodes_them() {
+        let (dets, lent) = detect_split(SplitBackend::new(&SPLIT_NAMES, true, true, 80));
+        assert_eq!(dets.unwrap(), ["bicycle"]);
+        assert_eq!(asked(&lent, true), SPLIT_NAMES);
+        assert!(asked(&lent, false).is_empty(), "{lent:?}");
+    }
+
+    #[test]
+    fn a_split_head_offered_five_of_six_as_int8_reads_all_six_as_f32() {
+        for missing in SPLIT_NAMES {
+            let five: Vec<_> = SPLIT_NAMES.into_iter().filter(|n| *n != missing).collect();
+            let (dets, lent) = detect_split(SplitBackend::new(&five, true, true, 80));
+            assert_eq!(dets.unwrap(), ["person"], "without {missing}");
+            assert_eq!(asked(&lent, false), SPLIT_NAMES, "without {missing}");
+        }
+    }
+
+    #[test]
+    fn a_split_head_whose_boxes_are_not_int8_asks_for_no_class_tensor_as_int8() {
+        // A backend that would error on a cls ask: asking it at all would
+        // fail a frame the f32 path decodes.
+        let mut backend =
+            SplitBackend::new(&["box1", "box2", "cls0", "cls1", "cls2"], true, true, 80);
+        backend.fail_cls_i8 = true;
+        let (dets, lent) = detect_split(backend);
+        assert_eq!(dets.unwrap(), ["person"]);
+        assert_eq!(asked(&lent, true), ["box0"]);
+        assert_eq!(asked(&lent, false), SPLIT_NAMES);
+    }
+
+    #[test]
+    fn a_split_head_offered_no_int8_reads_f32_as_before() {
+        let (dets, lent) = detect_split(SplitBackend::new(&[], true, true, 80));
+        assert_eq!(dets.unwrap(), ["person"]);
+        assert_eq!(asked(&lent, false), SPLIT_NAMES);
+    }
+
+    #[test]
+    fn a_deferred_split_head_settles_its_layout_from_int8_alone() {
+        let (dets, _) = detect_split(SplitBackend::new(&SPLIT_NAMES, false, false, 80));
+        assert_eq!(dets.unwrap(), ["bicycle"]);
+
+        // and holds the int8 dims to the labels as it would the f32 ones
+        let (dets, _) = detect_split(SplitBackend::new(&SPLIT_NAMES, false, false, 3));
+        let err = format!("{:#}", dets.unwrap_err());
+        assert!(
+            err.contains("lists 80 names but the model has 3 classes"),
+            "{err}"
+        );
     }
 
     /// A pixel-byte backend's spec carries the encoding's identity qparams,

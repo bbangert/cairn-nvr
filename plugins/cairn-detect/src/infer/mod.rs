@@ -61,7 +61,7 @@ pub use baseline::{
 pub use detector::Detector;
 pub use embedder::{embed_persons, embedder_backend, quantize_base64, Embedder};
 pub use geometry::{Fit, InputSize, Projection};
-pub use heads::Raw;
+pub use heads::{Raw, RawI8};
 pub use labels::{Labels, ScoreFloors, TrackFloorOverrides};
 pub use profile::{InputSpec, ModelProfile};
 pub use qparams::IoQuant;
