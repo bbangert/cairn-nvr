@@ -210,7 +210,7 @@ defmodule Cairn.CameraSupervisor do
   end
 
   @spec start_camera(Config.t(), Config.Camera.t()) :: DynamicSupervisor.on_start_child()
-  def start_camera(%Config{} = config, cam) do
+  defp start_camera(%Config{} = config, cam) do
     spec = {Cairn.Camera, camera: cam, config: config}
 
     case DynamicSupervisor.start_child(__MODULE__, spec) do

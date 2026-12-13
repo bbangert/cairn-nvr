@@ -171,5 +171,32 @@
       "Cairn.Native.Host.init/1 reaches :global.trans from init/1, over only the local node. No other node takes part, so the cluster cannot stall it, but the lock retries until it is free: init, and the supervisor's start sequence with it, waits for as long as another process on this node holds the lock.",
     reason:
       "Deliberate design, not reached on a started node: Cairn.Application.start/2 calls Cairn.Board.Loader.attach/0 before the supervisor, which records the board or `:none` in :persistent_term (or fails the start), so Cairn.Board.module/0 inside any init/1 answers from the term and never takes the lock. The lazy, locked path in Loader.board/0 exists for `bin/cairn eval`, which starts no supervisor; the lock keeps two first callers there from running a failed NIF on_load twice. It is local-node only, never nested, and held only for one attach."
+  },
+  %{
+    analysis: "constant_argument",
+    file: "lib/cairn/cameras/settings.ex",
+    title: "Constant argument",
+    at_label: nil,
+    detail: "Every call of Cairn.Cameras.Settings.blank_row/1 (2) gives parameter 1 \"default\".",
+    reason:
+      "False positive: argus sees only compiled code, not the .exs tests. test/cairn/cameras/settings_test.exs calls `Settings.blank_row(\"\")` to build rows with an empty label, so the label is not constant across callers."
+  },
+  %{
+    analysis: "private_candidate",
+    file: "lib/cairn_web/components/core_components.ex",
+    title: "Export only its module calls",
+    at_label: nil,
+    detail: "Only its own module calls CairnWeb.CoreComponents.input/1.",
+    reason:
+      "Deliberate design: `<.input>` is the phx.new core component that CairnWeb imports into every LiveView and template (AGENTS.md: always use the imported `<.input>` for form inputs). It is public so templates can call it. Today only CoreComponents' own components call it, but making it private would break that convention for the next form."
+  },
+  %{
+    analysis: "constant_argument",
+    file: "test/support/native_stub.ex",
+    title: "Constant argument",
+    at_label: nil,
+    detail: "Every call of Cairn.NativeStub.frame/1 (2) gives parameter 1 true.",
+    reason:
+      "False positive: argus sees only compiled code, not the .exs tests. presence_sink_test.exs and native/health_test.exs call `NativeStub.frame(false)` for a frame the motion gate replayed without inference; only the two in-module default calls pass `true`."
   }
 ]

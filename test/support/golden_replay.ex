@@ -119,7 +119,7 @@ defmodule Cairn.GoldenReplay do
               ObservationClock.stamp(state.clock, observation, String.to_integer(now_ms))
 
             context = Tracker.context(observation, @camera_id, policy)
-            observe(%{state | clock: clock}, observation.objects, context, :observe)
+            observe(%{state | clock: clock}, observation.objects, context)
 
           {:hello, _hello} ->
             state
@@ -177,7 +177,7 @@ defmodule Cairn.GoldenReplay do
 
     context = Tracker.context(observation, @camera_id, policy)
     objects = Enum.map(Map.fetch!(step, :objects), &step_object/1)
-    observe(state, objects, context, :observe)
+    observe(state, objects, context)
   end
 
   defp run_step(state, {:suspend, step}, _policy) do
@@ -218,12 +218,12 @@ defmodule Cairn.GoldenReplay do
     }
   end
 
-  defp observe(state, objects, context, kind) do
+  defp observe(state, objects, context) do
     {tracker, tagged, events} = Tracker.track(state.tracker, objects, context)
     canon = assign_ordinals(state.canon, events)
 
     batch =
-      base_batch(state, kind, context.at_ms, canon)
+      base_batch(state, :observe, context.at_ms, canon)
       |> Map.put("events", canon_events(events, canon))
       |> Map.put("tagged", Enum.map(tagged, &canon_plain(&1, canon)))
 

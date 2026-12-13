@@ -34,9 +34,9 @@ defmodule Cairn.SoakMonitor do
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
-  @doc "The directory the current config puts samples in — the report names it."
+  # The directory the current config puts samples in — the report names it.
   @spec dir(Path.t()) :: Path.t()
-  def dir(data_dir), do: Path.join(data_dir, "soak")
+  defp dir(data_dir), do: Path.join(data_dir, "soak")
 
   @impl true
   def init(opts) do

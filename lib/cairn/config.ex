@@ -590,9 +590,9 @@ defmodule Cairn.Config do
     (profile && profile.decoder) || NativeConfig.default(:decoder)
   end
 
-  @doc "The tracker-core names a config may choose between, for error messages."
+  # The tracker-core names a config may choose between, for error messages.
   @spec tracker_names() :: [String.t()]
-  def tracker_names, do: @trackers |> Map.keys() |> Enum.sort()
+  defp tracker_names, do: @trackers |> Map.keys() |> Enum.sort()
 
   # The whole of what a profile changes about tracking policy: the stage
   # presence map replaces the boolean flags for every camera on the profile's
@@ -1227,23 +1227,21 @@ defmodule Cairn.Config do
     end)
   end
 
-  @doc """
-  The profile resolved for a camera's plugin group, or `nil` for a camera on
-  no group or on one whose profile did not resolve.
-
-  This is the group→camera hop `policy/2` reads: cameras do not know their
-  group's profile, but they do know their group (`cam.plugin` is resolved to
-  `{:group, name}` at load), and the config holds the rest.
-  """
+  # The profile resolved for a camera's plugin group, or `nil` for a camera on
+  # no group or on one whose profile did not resolve.
+  #
+  # This is the group→camera hop `policy/2` reads: cameras do not know their
+  # group's profile, but they do know their group (`cam.plugin` is resolved to
+  # `{:group, name}` at load), and the config holds the rest.
   @spec profile_for(t(), Camera.t()) :: Profile.t() | nil
-  def profile_for(%__MODULE__{} = config, %Camera{plugin: {:group, name}}) do
+  defp profile_for(%__MODULE__{} = config, %Camera{plugin: {:group, name}}) do
     case Enum.find(config.plugin_groups, &(&1.name == name)) do
       %PluginGroup{profile: %Profile{} = profile} -> profile
       _other -> nil
     end
   end
 
-  def profile_for(%__MODULE__{}, %Camera{}), do: nil
+  defp profile_for(%__MODULE__{}, %Camera{}), do: nil
 
   @doc """
   The RUNTIME identity of the ladder rung load-time resolution picked for a

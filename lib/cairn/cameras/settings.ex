@@ -308,7 +308,7 @@ defmodule Cairn.Cameras.Settings do
   @spec excluded?([map()], map(), String.t()) :: boolean()
   def excluded?(rows, row, cell) when cell in ["track", "record"] do
     blank?(row[cell]) and row["label"] != "default" and
-      blank?(cell_of(rows, "default", cell)) and
+      blank?(default_cell(rows, cell)) and
       Enum.any?(rows, fn other -> other["label"] != "default" and not blank?(other[cell]) end)
   end
 
@@ -323,7 +323,7 @@ defmodule Cairn.Cameras.Settings do
       not blank?(row[cell]) -> nil
       row["label"] == "default" and cell == "min_score" -> "0.50"
       row["label"] == "default" -> nil
-      not blank?(cell_of(rows, "default", cell)) -> cell_of(rows, "default", cell)
+      not blank?(default_cell(rows, cell)) -> default_cell(rows, cell)
       cell == "min_score" -> "0.50"
       # A tier with no rule anywhere resolves to the wire floor for every
       # label; only a *present* tier excludes.
@@ -825,8 +825,8 @@ defmodule Cairn.Cameras.Settings do
   defp ensure_default_row([]), do: [blank_row("default")]
   defp ensure_default_row([first | rest]), do: [%{first | "label" => "default"} | rest]
 
-  defp cell_of(rows, label, cell) do
-    case Enum.find(rows, &(&1["label"] == label)) do
+  defp default_cell(rows, cell) do
+    case Enum.find(rows, &(&1["label"] == "default")) do
       nil -> @blank
       row -> row[cell]
     end

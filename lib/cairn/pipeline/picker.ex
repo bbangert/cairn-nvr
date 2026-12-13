@@ -80,20 +80,20 @@ defmodule Cairn.Pipeline.Picker do
   defp admit(state, buffer) do
     cond do
       # Whatever it displaces, and whatever came before it, an IDR needs neither.
-      keyframe?(buffer.payload) -> keep(state, buffer, true)
+      keyframe?(buffer.payload) -> keep(state, buffer)
       state.expecting_keyframe? -> drop(state)
-      state.pending == nil -> keep(state, buffer, false)
+      state.pending == nil -> keep(state, buffer)
       # The slot is full, so this AU is lost — and with it every AU after it,
       # because the hole is between what is waiting and whatever comes next.
       true -> drop(state)
     end
   end
 
-  defp keep(%{pending: nil} = state, buffer, _keyframe?),
+  defp keep(%{pending: nil} = state, buffer),
     do: %{state | pending: buffer, expecting_keyframe?: false}
 
-  defp keep(state, buffer, keyframe?),
-    do: keep(%{drop(state) | pending: nil}, buffer, keyframe?)
+  defp keep(state, buffer),
+    do: keep(%{drop(state) | pending: nil}, buffer)
 
   defp drop(state), do: %{state | dropped: state.dropped + 1, expecting_keyframe?: true}
 
