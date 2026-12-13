@@ -467,8 +467,8 @@ defmodule Cairn.Native.Health do
       entry.count < opt(state, :min_samples, @min_samples) -> :unknown
       # microsecond resolution: a call that measured zero is not a ratio, it is
       # faster than this clock can say, which is not what a wedge looks like
-      percentile_ms(entry.samples, 0.5) == 0.0 -> :ok
-      baseline(state) / percentile_ms(entry.samples, 0.5) >= min_ratio(state) -> :ok
+      median_ms(entry.samples) == 0.0 -> :ok
+      baseline(state) / median_ms(entry.samples) >= min_ratio(state) -> :ok
       true -> :slow
     end
   end
@@ -606,14 +606,13 @@ defmodule Cairn.Native.Health do
   defp window_p50(state) do
     case Enum.flat_map(state.window, fn {_id, entry} -> entry.samples end) do
       [] -> nil
-      samples -> percentile_ms(samples, 0.5)
+      samples -> median_ms(samples)
     end
   end
 
-  defp percentile_ms(samples, fraction) do
+  defp median_ms(samples) do
     sorted = Enum.sort(samples)
-    index = min(trunc(length(sorted) * fraction), length(sorted) - 1)
-    Enum.at(sorted, index) / 1000
+    Enum.at(sorted, div(length(sorted), 2)) / 1000
   end
 
   # An opt pins the baseline for a node that knows better than the measurement;

@@ -52,13 +52,11 @@ defmodule Cairn.Cameras do
   @spec get(String.t()) :: Camera.t() | nil
   def get(id), do: Repo.get(Camera, id)
 
-  @doc """
-  The config server cameras reload through. LiveView/context tests point
-  this at a private DB-backed server (plan D-P7) because the test singleton
-  keeps the file source.
-  """
+  # The config server cameras reload through. LiveView/context tests point
+  # this at a private DB-backed server (plan D-P7) because the test singleton
+  # keeps the file source.
   @spec server() :: module() | pid()
-  def server, do: Application.get_env(:cairn, :config_server, Cairn.Config.Server)
+  defp server, do: Application.get_env(:cairn, :config_server, Cairn.Config.Server)
 
   @doc """
   Adds a camera at the end of the fleet. `attrs` are the row's columns —

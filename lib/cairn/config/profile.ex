@@ -362,12 +362,10 @@ defmodule Cairn.Config.Profile do
     :sample_fps
   ]
 
-  @doc """
-  The model half of the file as fields, `nil` for each one the profile left
-  unset — the single source `native_config/1` renders.
-  """
+  # The model half of the file as fields, `nil` for each one the profile left
+  # unset — the single source `native_config/1` renders.
   @spec model(t()) :: %{atom() => String.t() | pos_integer() | nil}
-  def model(%__MODULE__{} = profile) do
+  defp model(%__MODULE__{} = profile) do
     Map.new(@model_fields, fn field -> {field, model_field(profile, field)} end)
   end
 
@@ -549,9 +547,8 @@ defmodule Cairn.Config.Profile do
 
   defp https_url?(_url), do: false
 
-  @doc false
   @spec parse(term(), String.t(), map(), {:release | :operator, Path.t()}) :: {t() | nil, map()}
-  def parse(raw, name, acc, source) when is_map(raw) do
+  defp parse(raw, name, acc, source) when is_map(raw) do
     acc = Config.warn_unknown(acc, raw, @known_keys, "profile #{name}")
 
     acc =
@@ -618,7 +615,7 @@ defmodule Cairn.Config.Profile do
     end
   end
 
-  def parse(_raw, name, acc, _source) do
+  defp parse(_raw, name, acc, _source) do
     {nil, Config.add_error(acc, "profile #{name}: must be a YAML mapping")}
   end
 

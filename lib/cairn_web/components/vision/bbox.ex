@@ -72,7 +72,7 @@ defmodule CairnWeb.Components.Vision.Bbox do
   attr :confidence, :string, default: ""
   attr :style, :string, required: true
 
-  def corner_brackets(assigns) do
+  defp corner_brackets(assigns) do
     ~H"""
     <div class="bbox-corners" style={@style}>
       <div class="bbox-corners-fill"></div>
@@ -88,7 +88,7 @@ defmodule CairnWeb.Components.Vision.Bbox do
   attr :confidence, :string, default: ""
   attr :style, :string, required: true
 
-  def dashed_glow(assigns) do
+  defp dashed_glow(assigns) do
     ~H"""
     <div class="bbox-dashed" style={@style}>
       <div class="bbox-dashed-tag">{@label} · {@confidence}</div>
@@ -100,7 +100,7 @@ defmodule CairnWeb.Components.Vision.Bbox do
   attr :confidence, :string, default: ""
   attr :style, :string, required: true
 
-  def svg_draw_in(assigns) do
+  defp svg_draw_in(assigns) do
     ~H"""
     <div class="bbox-svg-wrap" style={@style}>
       <%!-- preserveAspectRatio="none": added to the port. The viewBox is 5:3
@@ -128,7 +128,7 @@ defmodule CairnWeb.Components.Vision.Bbox do
   attr :confidence, :string, default: ""
   attr :style, :string, required: true
 
-  def gradient_border(assigns) do
+  defp gradient_border(assigns) do
     ~H"""
     <div class="bbox-gradient-wrap" style={@style}>
       <div class="bbox-gradient"></div>
@@ -141,7 +141,7 @@ defmodule CairnWeb.Components.Vision.Bbox do
   attr :confidence, :string, default: ""
   attr :style, :string, required: true
 
-  def frosted_glass(assigns) do
+  defp frosted_glass(assigns) do
     ~H"""
     <div class="bbox-frost-wrap" style={@style}>
       <div class="bbox-frost"></div>

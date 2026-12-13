@@ -105,20 +105,18 @@ defmodule Cairn.Motion.Config do
     end
   end
 
-  @doc """
-  Reject a knob no run could honour, at the point the operator can still read
-  the message.
-
-  Two of these are rules from the measurement rather than range checks: a
-  threshold of 255 counts no pixel as changed (the per-pixel compare is
-  strict and 255 is the largest difference there is), and an area floor at
-  or above the scene-cut fraction is swallowed by that rule before it is
-  ever reached. Both messages name the rule, because the symptom they
-  produce — a gate that starts clean and answers the same thing for every
-  frame it will ever see — is not diagnosable from outside this module.
-  """
+  # Reject a knob no run could honour, at the point the operator can still read
+  # the message.
+  #
+  # Two of these are rules from the measurement rather than range checks: a
+  # threshold of 255 counts no pixel as changed (the per-pixel compare is
+  # strict and 255 is the largest difference there is), and an area floor at
+  # or above the scene-cut fraction is swallowed by that rule before it is
+  # ever reached. Both messages name the rule, because the symptom they
+  # produce — a gate that starts clean and answers the same thing for every
+  # frame it will ever see — is not diagnosable from outside this module.
   @spec validate(overrides()) :: :ok | {:error, String.t()}
-  def validate(overrides) do
+  defp validate(overrides) do
     with :ok <- validate_threshold(Map.get(overrides, :threshold)),
          :ok <- validate_fraction(Map.get(overrides, :min_area_fraction)) do
       validate_alpha(Map.get(overrides, :alpha))

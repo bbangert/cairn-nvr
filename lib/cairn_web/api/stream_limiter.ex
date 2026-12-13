@@ -20,9 +20,9 @@ defmodule CairnWeb.Api.StreamLimiter do
 
   def child_spec(_opts), do: Registry.child_spec(keys: :duplicate, name: __MODULE__)
 
-  @doc "Configured maximum concurrent SSE connections."
+  # Configured maximum concurrent SSE connections.
   @spec max() :: pos_integer()
-  def max, do: Application.get_env(:cairn, :max_sse_connections, @default_max)
+  defp max, do: Application.get_env(:cairn, :max_sse_connections, @default_max)
 
   @doc """
   Claims a slot for the calling process. Returns `:ok`, or `:error` when the

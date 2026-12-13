@@ -128,7 +128,7 @@ defmodule Cairn.PipelineOwner do
             # — see ring_state/1
             pipeline_started_at_ms: nil,
             # the ref the one pending `{:start, ref}` carries; any other is
-            # stale — see enter_backoff/2
+            # stale — see enter_backoff/1
             start_ref: nil
 
   def start_link(opts) do
@@ -252,7 +252,7 @@ defmodule Cairn.PipelineOwner do
   # asked to.
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{pipeline_ref: ref} = state) do
     Logger.warning("camera #{state.camera.id}: membrane pipeline died: #{inspect(reason)}")
-    {:noreply, enter_backoff(%{state | pipeline: nil, pipeline_ref: nil}, :source_lost)}
+    {:noreply, enter_backoff(%{state | pipeline: nil, pipeline_ref: nil})}
   end
 
   # Relayed from the pipeline's source elements, one report per role. The
@@ -402,7 +402,7 @@ defmodule Cairn.PipelineOwner do
     # Here and not (only) on the way down: the registry unregisters the dead
     # pipeline's BridgeSource on its *own* DOWN, unordered relative to anything
     # this process waited on — and a crash reaches this point through
-    # `enter_backoff/2`, which never ran a deliberate stop. The fresh
+    # `enter_backoff/1`, which never ran a deliberate stop. The fresh
     # BridgeSource hard-matches its register, so every start waits the stale
     # entry out. An rtsp camera registers nothing and this resolves instantly.
     Cairn.Registry.await_unregistered(state.camera.id, :bridge_source)
@@ -416,11 +416,11 @@ defmodule Cairn.PipelineOwner do
           "camera #{state.camera.id}: membrane pipeline failed to start: #{inspect(error)}"
         )
 
-        enter_backoff(state, :source_lost)
+        enter_backoff(state)
     end
   end
 
-  defp enter_backoff(state, reason) do
+  defp enter_backoff(state) do
     state = state |> stop_pipeline() |> set_status(:backoff)
     delay = trunc(state.backoff_ms * (0.5 + :rand.uniform()))
     # Tagged so only this timer's message starts a pipeline: a rebuild that
@@ -433,7 +433,7 @@ defmodule Cairn.PipelineOwner do
       | pipeline: nil,
         pipeline_ref: nil,
         backoff_ms: min(state.backoff_ms * 2, backoff_max(state)),
-        restart_reason: reason,
+        restart_reason: :source_lost,
         start_ref: start_ref
     }
   end

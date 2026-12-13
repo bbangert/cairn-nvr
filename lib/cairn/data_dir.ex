@@ -76,7 +76,7 @@ defmodule Cairn.DataDir do
   end
 
   @spec events_dir(Path.t(), String.t()) :: Path.t()
-  def events_dir(data_dir, camera_id), do: Path.join([data_dir, "events", camera_id])
+  defp events_dir(data_dir, camera_id), do: Path.join([data_dir, "events", camera_id])
 
   @spec snapshots_dir(Path.t()) :: Path.t()
   def snapshots_dir(data_dir), do: Path.join(data_dir, "snapshots")
