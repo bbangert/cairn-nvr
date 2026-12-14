@@ -93,7 +93,7 @@ defmodule Cairn.MixProject do
       {:ex_webrtc, "~> 0.18.0"},
       # Membrane pipeline (all Apache-2.0)
       {:membrane_core, "~> 1.3.4"},
-      {:membrane_mp4_plugin, "~> 0.37.0"},
+      {:membrane_mp4_plugin, "~> 0.38.0"},
       {:membrane_h26x_plugin, "~> 0.11.2"},
       # D-C2: the decoder element's stream format is `%Membrane.RawVideo{}`,
       # the ecosystem's one raw-frame vocabulary — never a custom struct.
