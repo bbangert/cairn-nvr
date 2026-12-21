@@ -151,7 +151,7 @@ Erlang from source (one-time).
 
 `mix check` = compile with warnings-as-errors, format check, credo,
 tests. CI additionally runs `mix dialyzer` and `mix sobelow --skip
---exit --threshold medium`. Integration tests (real ffmpeg through the
+--exit medium --threshold medium`. Integration tests (real ffmpeg through the
 pipeline) run with `mix test --include integration`; the end-to-end
 suite needs the built NIFs — `mix test --only e2e_membrane`.
 
