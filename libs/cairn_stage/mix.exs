@@ -17,7 +17,7 @@ defmodule CairnStage.MixProject do
   # resolves the same membrane the base does.
   defp deps do
     [
-      {:membrane_core, "~> 1.3.4"},
+      {:membrane_core, "~> 1.4.0"},
       {:membrane_raw_video_format, "~> 0.4.1"}
     ]
   end
