@@ -1052,14 +1052,12 @@ const MAX_EXTENT: f64 = 4.0;
 fn centered(cx: f64, cy: f64, w: f64, h: f64, size: InputSize) -> Option<ModelBox> {
     let finite = cx.is_finite() && cy.is_finite() && w.is_finite() && h.is_finite();
     let bounded = w <= MAX_EXTENT * size.w as f64 && h <= MAX_EXTENT * size.h as f64;
-    (finite && bounded).then(|| {
-        ModelBox(Bbox {
-            x1: cx - w / 2.0,
-            y1: cy - h / 2.0,
-            x2: cx + w / 2.0,
-            y2: cy + h / 2.0,
-        })
-    })
+    (finite && bounded).then_some(ModelBox(Bbox {
+        x1: cx - w / 2.0,
+        y1: cy - h / 2.0,
+        x2: cx + w / 2.0,
+        y2: cy + h / 2.0,
+    }))
 }
 
 /// Corners as a head that already has them: the same refusals as [`centered`],
