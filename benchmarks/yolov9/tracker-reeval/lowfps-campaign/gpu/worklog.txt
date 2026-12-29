@@ -1,0 +1,47 @@
+GPU workstream worklog (raw notes; final report goes via handback)
+- blob: JeffyCN/mirrors libmali-next @ bf621d15f009509557d6b28f81427651695cac20
+  libmali-bifrost-g52-g29p1-cl.so sha256 cebf5ae32b531da00961ecb37d17bfd2c328c9465d921416575860f360d7659c (CL only)
+  libmali-bifrost-g52-g29p1.so    sha256 605e3a5caf1be62bb48d97b1168434257355d56db5e3be9b515cfa742c173118 (GLES+CL+Vulkan 1.3.276, needs libdrm2)
+  both report arm_release_ver g29p1-12eac0 = kernel DDK. local copy tools/mot-bench/data/work/lowfps/gpu/libmali/
+- no podman/qemu locally -> all runs on board in containers
+- 08:00 ssh agent began failing ("signing failed for ED25519 ED Key from agent: communication with agent failed"); retry loop running
+- prepared locally (work dir): inputs8.npy = 8 real PP22 crops (uid_vid_00008 frame 1, 8 identities), ref_x86.npy (ORT x86 FP32)
+  ncnn/ (pnnx 20261020 fp16 weights), ncnn32/ (fp32 weights), osnet_x0_25_b{1,4,8}.onnx (static, Flatten), mnn/osnet_b{1,4,8}.mnn (MNN 3.6.2),
+  armnn/ArmNN-linux-aarch64.tar.gz v26.07 sha256 b1474751dcf732f2a3d2cd47f16f695b3e6410f7c0fb48ddb75c1f8ff4b01903 (has OnnxParser, ExecuteNetwork, GpuAcc; GLIBCXX_3.4.30)
+- scripts in gpu/scripts: harness.py ref.py bench_cv.py bench_ncnn.py bench_mnn.py make_static.py Containerfile setup-gpu.sh
+- 08:30 coordinator: board blocked (agent refused); stop retrying. bench_armnn.py + board_steps.sh written
+- pip MNN 3.6.2 aarch64 wheel has NO OpenCL backend (no kernels/clCreateContext) -> cross-built MNN 3.6.2 (7e3c6fb) with zig 0.13 c++ (target aarch64-linux-gnu.2.36), MNN_OPENCL=ON MNN_ARM82=OFF, static; mnn_bench.cpp linked whole-archive -> work/mnn/mnn_bench (stripped, 4.5 MB)
+- OpenCV pinned <5 (4.14.0.94): 5.x has the new engine; set OPENCV_DNN_OPENCL_ALLOW_ALL_DEVICES=1 else cv2.dnn silently uses CPU on non-Intel GPU
+- x86 check: ncnn fp16-weights cos 0.99999, fp32 0.999999; cv2 dyn/static batch cos 1.0
+- 08:30 READY STATE (board blocked by ssh agent): every board step staged; sequence in scripts/board_steps.sh; upload batch work/upload1.sftp
+  removed torch/CUDA from local venv (pnnx needs it again only to reconvert); work dir 2.5 GB
+- nothing has been run on the board yet besides the 07:40 survey (load 1.33, 2.3 GB avail RAM, /root 15 GB free, mali utilisation readable = 0, /dev/mali0 crw-rw-rw-, /dev/dri/* root 0600)
+- REPORT.md: Write tool refused (subagent report-file policy); report content returned via handback
+- 15:00+ board back. image localhost/cairn-gpu-bench:1 (FROM python:3.12-slim). OpenCL: --device /dev/mali0 only. Vulkan: vkCreateDevice ERROR_OUT_OF_HOST_MEMORY unless --device /dev/mali0 --device /dev/dri --device /dev/dma_heap (dri alone, dma_heap alone, caps ALL+seccomp unconfined, unmask=ALL, memlock all fail; --privileged works)
+- ref ort fp32 1t 69.5 / 2t 43.7 ms. cv2 4.14 OpenCL: 680 ms (fp32) / 724 ms (fp16) b1, first call ~5 s, 0.8 cores; batch>1 failed (dyn reshape) - useless
+- ncnn: first run silently CPU fallback (vkCreateDevice failed) -> out/ncnn_cpufallback.log. real Vulkan: fp16 45.5 ms/crop (b1..b8 same, sequential), 0.42 cores, gpu util 56%, pipeline build 6.3 s; fp32 62 ms, 0.30 cores
+- MNN OpenCL (cross-built): low/buffer b1 19.0 ms (1.1 cores!), b4 16.6/crop (0.37 cores), b8 15.6/crop (0.22 cores, util 68%); image mode similar at b8 15.5, b1 29.6; normal(fp32) b8 21.6/crop. tuning 15-30 s first load, cache -> 240 ms. cos >= 0.9997
+- Arm NN: ONNX parser fails "Unsupported operation Mul (Mul_52)". Via onnx2tf 1.28.8 TFLite (fp32, cos 0.9999999 on x86) + TfLite parser: GpuAcc fp32 b1 92 ms, b4 38.8/crop, b8 37.6/crop, util 62-77%; --fp16-turbo-mode fails "Under/Overflow converting -FLT_MAX to fp16"; --enable-fast-math no change; --write-outputs-to-file wrote nothing -> output agreement unverified. CpuAcc 1t 66.8, 2t 47.2 ms.
+- no Mali faults in dmesg (only boot-time probe lines at 4 s). containers all --rm. images left: localhost/cairn-gpu-bench:1 (411 MB); python:3.12-slim was already there.
+- results fetched to gpu/results/ (results.jsonl final, results_run1.jsonl = ref + cv2 + ncnn CPU-fallback run)
+- 17:10 PHASE 2 (CPU-cost objective). Findings off-board:
+  * MNN OpenCL host wait = blocking clEnqueueReadBuffer(CL_TRUE) in OpenCLBackend copyFromDevice (inside libmali); convert kernels needWait=false.
+  * per-call CPU looks ~constant (b1 19ms*1.1 cores ~21 ms; b8 125ms*0.22 ~27 ms) -> likely kernel-enqueue cost (~200 clEnqueueNDRangeKernel per inference), not a spin. Test split per phase.
+  * libmali g29p1 exposes cl_khr_command_buffer (+mutable dispatch). MNN 3.6.2 only records on QCOM. Patch (scripts/mnn-3.6.2-cmdbuf-wait.patch, applied by patch_mnn_cmdbuf.py) records the session's kernels into one cl_command_buffer_khr and replays; plus MNNCB_WAIT=block|event|poll:us|flushpoll:us for the blocking read.
+  * no documented libmali env knob for wait policy found in blob strings.
+  * ncnn: re-records its Vulkan command buffer every extract (no replay API) -> expect encode CPU, not wait (inferred).
+  * mnn_pace.cpp: paced harness, phases split by RUSAGE_THREAD, process totals by RUSAGE_SELF, idle cost; GPU crop prep kernel (USE_HOST_PTR frame import, ALLOC_HOST_PTR output mapped and handed to MNN).
+  * kernel prep math vs cv2 INTER_LINEAR: max abs diff 0.013 (numpy model).
+  * pace_py.py: same units for TFLite INT8 1t (+cv prep), cv prep alone, NPU kit Model (+uint8 prep).
+  * staged: upload2.sftp; board: build2.sh (image :2 adds ai-edge-litert), pace_board.sh gpu|cpu|npu; ~16 + 6 + 5 min.
+- 18:0x smoke: cmdbuf replay works (321 kernels, selfcheck ok); b1 plain 20.4 ms CPU/crop (main thread enqueue 10.2, wait 1.6) vs replay 6.6; first crash was my bench calling replay before recording (fixed)
+- 18:08 GPU pace matrix DONE (results/pace/mnn.jsonl). Wait policy irrelevant: block/event/poll200/poll1000/flushpoll200 all 20.0-21.4 ms CPU per b1 event -> NOT a spin; ~10 ms main-thread enqueue of ~321 kernels + ~10 ms in driver threads.
+  cmdbuf replay (selfcheck ok all P): CPU ms/crop P1 6.6, P2 3.5, P4 2.0-2.25, P8 1.2 (plain: 20.8/11.1/6.0/3.4). per event ~6.6-9.8 ms.
+  GPU prep (frame import USE_HOST_PTR + kernel, cmdbuf): per event +3.7-4 ms (main-thread prep ~3.7 ms/event = 6 MB frame import) -> P8 1.64 ms/crop all-in, P4 2.9, P1 10.8.
+  latency: GPU DVFS at low rate: P1 59 ms at 2-5/s vs 23 at 20/s; P4 213 ms p50 at 2/s, 70-76 at >=5/s; P8 p50 127, p95 ~200 at >=5/s; P8 capacity ~6.2 ev/s = 50 crops/s.
+  idle cost with context open: 0.0003-0.0004 cores (no idle spin).
+- 18:20 CPU + NPU pace done (results/pace/cpu.jsonl, npu.jsonl; npu_fail1 = missing load_lib, fixed).
+  python cv prep: float normalised 6.7-7.8 ms/crop (numpy normalise dominates), uint8 resize only 1.58 ms/crop.
+  TFLite INT8 1t: 19.3-19.8 ms/crop embed only (P4), 25.3-27.0 with float prep; P8 saturates 1 core at ~5 ev/s.
+  NPU kit: P4 b4 no prep 0.65 ms/crop; with uint8 prep P1 3.9-4.4, P4 2.4-2.5, P8(b8) 1.7; latency p50 9-63 ms.
+  all MNN outputs cos >= 0.9997 (gpu prep 0.99971-0.99987). no driver faults; no containers left; image :2 added (ai-edge-litert).

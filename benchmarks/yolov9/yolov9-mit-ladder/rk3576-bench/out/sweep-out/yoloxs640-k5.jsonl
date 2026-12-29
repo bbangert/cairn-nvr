@@ -1,0 +1,16 @@
+{"aus":30,"bytes":1071506,"event":"open","file":"/clips/syn1080.h264","fps":null,"hold_after":null,"idr_aus":3,"skip_aus":0,"streams":1}
+{"contexts":5,"event":"ctx_run","mode":"dup","order":"dup-first","passes":1000}
+{"agree":true,"event":"ctx","i":0,"n":200,"p50":77.48,"p95":96.892,"pps":12.05}
+{"agree":true,"event":"ctx","i":1,"n":200,"p50":76.396,"p95":92.501,"pps":12.19}
+{"agree":true,"event":"ctx","i":2,"n":200,"p50":73.789,"p95":82.958,"pps":12.54}
+{"agree":true,"event":"ctx","i":3,"n":200,"p50":73.551,"p95":85.911,"pps":12.62}
+{"agree":true,"event":"ctx","i":4,"n":200,"p50":72.848,"p95":83.476,"pps":12.82}
+{"event":"ctx_solo","n":200,"p50":38.013,"p95":39.899,"pps":23.46}
+{"event":"ctx_total","gain":2.569,"out":"1ac0d70b04e8dda6","pps":60.26,"wall_s":16.596}
+{"end_kb":161204,"event":"ctx_rss","open_kb":120560,"path":"float","start_kb":40928}
+{"buf_size":4317184,"event":"info_change","fed_au":3,"height":1080,"hor_stride":1984,"stream":0,"ver_stride":1088,"width":1920}
+{"accepted":30,"aus":30,"discarded":0,"dropped_aus":0,"elapsed_ms":25429,"eos":true,"errinfo":0,"event":"stream","first_frame_pts":0,"first_idr_au":0,"fps":1.1797184622511316,"frames":30,"frames_while_held":0,"geometry":{"buf_size":4317184,"height":1080,"hor_stride":1984,"ver_stride":1088,"width":1920},"held_fd_reused":null,"held_pts":null,"hold_reached":false,"info_changes":1,"input_full":28,"max_lag_aus":6,"max_poll_us":226,"max_put_us":376,"nv12":true,"stream":0}
+{"event":"scale_plan","plan":{"dst_rect":[0,0,640,360],"policy":"letterbox (pad 114)","scale":[0.3333333333333333,0.3333333333333333],"slot":[640,640],"src_rect":[0,0,1920,1080],"src_strides":[1984,1088]},"plans":1,"rga":"RGA_api version : v1.10.5_[11] RGA version : RGA_2_PRO"}
+{"event":"ctx_teardown","mode":"dup","order":"dup-first","ran":true}
+{"cma_free_kb":{"min":41440,"start":41440},"event":"total","frames":30,"info_changes_unprinted":0,"mem_available_kb":{"min":6835136,"start":6996956},"streams":1,"wall_fps":1.166504253884083}
+rga_api version 1.10.5_[11]

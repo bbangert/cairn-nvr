@@ -1,0 +1,15 @@
+{"aus":30,"bytes":1071506,"event":"open","file":"/clips/syn1080.h264","fps":null,"hold_after":null,"idr_aus":3,"skip_aus":0,"streams":1}
+{"contexts":4,"event":"ctx_run","mode":"dup","order":"dup-first","passes":800}
+{"agree":true,"event":"ctx","i":0,"n":200,"p50":56.67,"p95":61.192,"pps":17.09}
+{"agree":true,"event":"ctx","i":1,"n":200,"p50":59.294,"p95":66.472,"pps":16.31}
+{"agree":true,"event":"ctx","i":2,"n":200,"p50":54.133,"p95":58.617,"pps":17.82}
+{"agree":true,"event":"ctx","i":3,"n":200,"p50":66.077,"p95":71.172,"pps":15.19}
+{"event":"ctx_solo","n":200,"p50":48.796,"p95":56.426,"pps":20.18}
+{"event":"ctx_total","gain":3.011,"out":"cdccea498fa1ebb7","pps":60.75,"wall_s":13.169}
+{"end_kb":131228,"event":"ctx_rss","open_kb":118732,"path":"int8","start_kb":40928}
+{"buf_size":4317184,"event":"info_change","fed_au":3,"height":1080,"hor_stride":1984,"stream":0,"ver_stride":1088,"width":1920}
+{"accepted":30,"aus":30,"discarded":0,"dropped_aus":0,"elapsed_ms":23366,"eos":true,"errinfo":0,"event":"stream","first_frame_pts":0,"first_idr_au":0,"fps":1.2839098615171511,"frames":30,"frames_while_held":0,"geometry":{"buf_size":4317184,"height":1080,"hor_stride":1984,"ver_stride":1088,"width":1920},"held_fd_reused":null,"held_pts":null,"hold_reached":false,"info_changes":1,"input_full":33,"max_lag_aus":6,"max_poll_us":1930,"max_put_us":387,"nv12":true,"stream":0}
+{"event":"scale_plan","plan":{"dst_rect":[0,0,640,360],"policy":"letterbox (pad 114)","scale":[0.3333333333333333,0.3333333333333333],"slot":[640,640],"src_rect":[0,0,1920,1080],"src_strides":[1984,1088]},"plans":1,"rga":"RGA_api version : v1.10.5_[11] RGA version : RGA_2_PRO"}
+{"event":"ctx_teardown","mode":"dup","order":"dup-first","ran":true}
+{"cma_free_kb":{"min":41440,"start":41440},"event":"total","frames":30,"info_changes_unprinted":0,"mem_available_kb":{"min":6860396,"start":6996528},"streams":1,"wall_fps":1.264377922753971}
+rga_api version 1.10.5_[11]

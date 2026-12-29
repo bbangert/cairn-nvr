@@ -1,0 +1,16 @@
+{"aus":30,"bytes":1071506,"event":"open","file":"/clips/syn1080.h264","fps":null,"hold_after":null,"idr_aus":3,"skip_aus":0,"streams":1}
+{"contexts":5,"event":"ctx_run","mode":"dup","order":"dup-first","passes":1000}
+{"agree":true,"event":"ctx","i":0,"n":200,"p50":62.249,"p95":72.596,"pps":15.33}
+{"agree":true,"event":"ctx","i":1,"n":200,"p50":64.781,"p95":76.755,"pps":14.75}
+{"agree":true,"event":"ctx","i":2,"n":200,"p50":84.409,"p95":93.588,"pps":12.65}
+{"agree":true,"event":"ctx","i":3,"n":200,"p50":68.736,"p95":77.862,"pps":14.27}
+{"agree":false,"event":"ctx","i":4,"n":200,"p50":71.473,"p95":77.759,"pps":14.14}
+{"event":"ctx_solo","n":200,"p50":51.969,"p95":57.475,"pps":18.84}
+{"event":"ctx_total","gain":3.357,"out":"cdccea498fa1ebb7","pps":63.27,"wall_s":15.806}
+{"end_kb":143944,"event":"ctx_rss","open_kb":134984,"path":"int8","start_kb":40936}
+{"buf_size":4317184,"event":"info_change","fed_au":3,"height":1080,"hor_stride":1984,"stream":0,"ver_stride":1088,"width":1920}
+{"accepted":30,"aus":30,"discarded":0,"dropped_aus":0,"elapsed_ms":26773,"eos":true,"errinfo":0,"event":"stream","first_frame_pts":0,"first_idr_au":0,"fps":1.1205033782603158,"frames":30,"frames_while_held":0,"geometry":{"buf_size":4317184,"height":1080,"hor_stride":1984,"ver_stride":1088,"width":1920},"held_fd_reused":null,"held_pts":null,"hold_reached":false,"info_changes":1,"input_full":30,"max_lag_aus":6,"max_poll_us":188,"max_put_us":369,"nv12":true,"stream":0}
+{"event":"scale_plan","plan":{"dst_rect":[0,0,640,360],"policy":"letterbox (pad 114)","scale":[0.3333333333333333,0.3333333333333333],"slot":[640,640],"src_rect":[0,0,1920,1080],"src_strides":[1984,1088]},"plans":1,"rga":"RGA_api version : v1.10.5_[11] RGA version : RGA_2_PRO"}
+{"event":"ctx_teardown","mode":"dup","order":"dup-first","ran":true}
+{"cma_free_kb":{"min":41440,"start":41440},"event":"total","frames":30,"info_changes_unprinted":0,"mem_available_kb":{"min":6850524,"start":6997356},"streams":1,"wall_fps":1.1041653067805088}
+rga_api version 1.10.5_[11]

@@ -1,0 +1,45 @@
+R v9t320-k1 model=v9t320 size=320x320 k=1 rc=0 pps=34.55 p50=30.233 p95=40.313 from=v9t320-k2 t=00:42:03
+R v9t320-k2 model=v9t320 size=320x320 k=2 rc=0 pps=89.55 wall_s=4.467 gain=2.592 solo_pps=34.55 solo_p50=30.233 ctx_p50=24.43,23.87 ctx_pps=45.33,44.78 agree=1 rss_kb=40384/81108/83000 temp_mC=43461 t=00:42:03 secs=11
+R v9t320-k3 model=v9t320 size=320x320 k=3 rc=0 pps=126.97 wall_s=4.725 gain=3.318 solo_pps=38.27 solo_p50=25.874 ctx_p50=25.759,20.133,20.159 ctx_pps=42.32,50.78,50.5 agree=1 rss_kb=40392/90912/93780 temp_mC=42538 t=00:42:14 secs=22
+R v9t320-k4 model=v9t320 size=320x320 k=4 rc=0 pps=192.35 wall_s=4.159 gain=5.187 solo_pps=37.08 solo_p50=27.748 ctx_p50=19.775,14.848,15.255,14.927 ctx_pps=48.09,65.8,64.02,63.66 agree=0 rss_kb=40388/101920/104980 temp_mC=43461 t=00:42:24 secs=32
+R v9t320-k6 model=v9t320 size=320x320 k=6 rc=0 pps=204.3 wall_s=5.874 gain=4.157 solo_pps=49.15 solo_p50=18.381 ctx_p50=23.266,23.377,22.36,23.18,34.534,23.152 ctx_pps=42.65,42.59,42.99,42.8,34.05,42.88 agree=1 rss_kb=40388/123832/126988 temp_mC=42538 t=00:42:35 secs=43
+R v9t320-k8 model=v9t320 size=320x320 k=8 rc=0 pps=189.0 wall_s=8.465 gain=4.093 solo_pps=46.18 solo_p50=23.093 ctx_p50=34.527,34.38,34.807,34.468,34.713,33.978,35.264,55.294 ctx_pps=28.74,28.75,28.68,28.75,28.71,28.74,28.6,23.63 agree=1 rss_kb=40344/145692/148944 temp_mC=42538 t=00:42:49 secs=57
+R v9t640-k1 model=v9t640 size=640x640 k=1 rc=0 pps=19.57 p50=50.536 p95=59.612 from=v9t640-k2 t=00:43:09
+R v9t640-k2 model=v9t640 size=640x640 k=2 rc=0 pps=42.92 wall_s=9.32 gain=2.193 solo_pps=19.57 solo_p50=50.536 ctx_p50=45.821,45.736 ctx_pps=21.46,22.25 agree=1 rss_kb=40392/85512/95544 temp_mC=42538 t=00:43:09 secs=77
+R v9t640-k3 model=v9t640 size=640x640 k=3 rc=0 pps=55.39 wall_s=10.833 gain=2.77 solo_pps=20.0 solo_p50=50.407 ctx_p50=49.609,53.856,48.338 ctx_pps=20.04,18.46,20.42 agree=0 rss_kb=40392/101768/112920 temp_mC=42538 t=00:43:31 secs=99
+R v9t640-k4 model=v9t640 size=640x640 k=4 rc=0 pps=61.39 wall_s=13.032 gain=2.778 solo_pps=22.1 solo_p50=41.513 ctx_p50=54.447,54.937,65.261,56.588 ctx_pps=17.95,17.62,15.35,17.23 agree=0 rss_kb=40392/118020/130516 temp_mC=42538 t=00:43:54 secs=122
+R v9t640-k6 model=v9t640 size=640x640 k=6 rc=0 pps=68.43 wall_s=17.536 gain=3.145 solo_pps=21.76 solo_p50=43.96 ctx_p50=74.163,83.302,76.956,81.079,80.142,75.782 ctx_pps=12.67,11.41,12.86,11.81,12.38,12.93 agree=0 rss_kb=40392/150524/165504 temp_mC=42538 t=00:44:22 secs=150
+R v9t640-k8 model=v9t640 size=640x640 k=8 rc=0 pps=78.94 wall_s=20.268 gain=3.905 solo_pps=20.22 solo_p50=50.302 ctx_p50=90.517,93.308,96.347,94.179,95.779,93.173,99.109,92.954 ctx_pps=10.36,10.34,9.99,10.22,10.0,9.87,9.95,10.45 agree=0 rss_kb=40392/183024/200480 temp_mC=42538 t=00:44:54 secs=182
+R v9s320-k1 model=v9s320 size=320x320 k=1 rc=0 pps=27.48 p50=39.32 p95=45.144 from=v9s320-k2 t=00:45:08
+R v9s320-k2 model=v9s320 size=320x320 k=2 rc=0 pps=68.19 wall_s=5.866 gain=2.481 solo_pps=27.48 solo_p50=39.32 ctx_p50=31.942,31.251 ctx_pps=34.1,34.35 agree=1 rss_kb=40392/90316/93872 temp_mC=41615 t=00:45:08 secs=196
+R v9s320-k3 model=v9s320 size=320x320 k=3 rc=0 pps=87.73 wall_s=6.839 gain=2.956 solo_pps=29.67 solo_p50=35.731 ctx_p50=33.954,33.471,34.343 ctx_pps=29.24,29.89,29.38 agree=1 rss_kb=40388/101828/105792 temp_mC=41615 t=00:45:22 secs=210
+R v9s320-k4 model=v9s320 size=320x320 k=4 rc=0 pps=105.96 wall_s=7.55 gain=3.03 solo_pps=34.97 solo_p50=29.293 ctx_p50=39.535,31.746,31.26,29.851 ctx_pps=26.49,31.55,32.37,33.53 agree=1 rss_kb=40388/113216/117336 temp_mC=42538 t=00:45:36 secs=224
+R v9s320-k6 model=v9s320 size=320x320 k=6 rc=0 pps=128.04 wall_s=9.372 gain=3.664 solo_pps=34.95 solo_p50=28.991 ctx_p50=37.943,40.096,33.389,37.367,38.167,40.589 ctx_pps=25.38,23.4,27.22,25.6,25.03,21.34 agree=1 rss_kb=40392/136124/139844 temp_mC=42538 t=00:45:52 secs=240
+R v9s320-k8 model=v9s320 size=320x320 k=8 rc=0 pps=152.54 wall_s=10.489 gain=5.396 solo_pps=28.27 solo_p50=36.828 ctx_p50=47.434,50.055,49.72,48.532,49.403,46.638,47.882,50.654 ctx_pps=19.98,19.11,20.03,20.53,19.65,21.04,19.13,19.07 agree=1 rss_kb=40396/159028/162844 temp_mC=42538 t=00:46:11 secs=259
+R v9s640-k1 model=v9s640 size=640x640 k=1 rc=0 pps=14.24 p50=70.007 p95=75.634 from=v9s640-k2 t=00:46:40
+R v9s640-k2 model=v9s640 size=640x640 k=2 rc=0 pps=28.85 wall_s=13.863 gain=2.026 solo_pps=14.24 solo_p50=70.007 ctx_p50=69.006,69.411 ctx_pps=14.43,14.52 agree=0 rss_kb=40372/97848/109884 temp_mC=42538 t=00:46:40 secs=288
+R v9s640-k3 model=v9s640 size=640x640 k=3 rc=0 pps=40.89 wall_s=14.674 gain=2.595 solo_pps=15.76 solo_p50=62.787 ctx_p50=70.209,71.21,72.399 ctx_pps=13.9,13.88,13.63 agree=1 rss_kb=40392/116288/129448 temp_mC=42538 t=00:47:08 secs=316
+R v9s640-k4 model=v9s640 size=640x640 k=4 rc=0 pps=42.38 wall_s=18.876 gain=2.84 solo_pps=14.92 solo_p50=66.929 ctx_p50=83.134,91.429,94.13,84.48 ctx_pps=11.83,10.82,10.6,11.56 agree=0 rss_kb=40392/134784/149208 temp_mC=42538 t=00:47:42 secs=350
+R v9s640-k6 model=v9s640 size=640x640 k=6 rc=0 pps=43.78 wall_s=27.41 gain=2.8 solo_pps=15.64 solo_p50=59.946 ctx_p50=131.993,143.223,128.946,122.711,120.408,133.282 ctx_pps=7.61,7.3,7.64,8.05,8.14,7.63 agree=0 rss_kb=40392/171540/188524 temp_mC=41615 t=00:48:23 secs=391
+R v9s640-k8 model=v9s640 size=640x640 k=8 rc=0 pps=43.43 wall_s=36.839 gain=2.904 solo_pps=14.96 solo_p50=64.744 ctx_p50=180.989,168.931,180.646,175.884,174.669,180.535,179.331,170.0 ctx_pps=5.47,5.64,5.46,5.52,5.57,5.51,5.43,5.73 agree=1 rss_kb=40364/208344/227804 temp_mC=42538 t=00:49:15 secs=443
+R v9m320-k1 model=v9m320 size=320x320 k=1 rc=0 pps=23.46 p50=43.541 p95=48.677 from=v9m320-k2 t=00:49:33
+R v9m320-k2 model=v9m320 size=320x320 k=2 rc=0 pps=45.76 wall_s=8.741 gain=1.951 solo_pps=23.46 solo_p50=43.541 ctx_p50=43.868,40.26 ctx_pps=22.88,24.5 agree=1 rss_kb=40372/124556/130048 temp_mC=42538 t=00:49:33 secs=461
+R v9m320-k3 model=v9m320 size=320x320 k=3 rc=0 pps=55.65 wall_s=10.782 gain=2.516 solo_pps=22.12 solo_p50=46.148 ctx_p50=52.926,53.42,51.901 ctx_pps=18.72,18.55,19.18 agree=0 rss_kb=40388/140176/145920 temp_mC=42538 t=00:49:54 secs=482
+R v9m320-k4 model=v9m320 size=320x320 k=4 rc=0 pps=56.97 wall_s=14.042 gain=2.437 solo_pps=23.38 solo_p50=42.877 ctx_p50=63.945,68.425,69.337,67.77 ctx_pps=15.54,14.71,14.24,14.75 agree=0 rss_kb=40392/155772/161936 temp_mC=42538 t=00:50:18 secs=506
+R v9m320-k6 model=v9m320 size=320x320 k=6 rc=0 pps=59.09 wall_s=20.308 gain=2.379 solo_pps=24.84 solo_p50=39.591 ctx_p50=98.357,94.854,96.497,97.946,103.771,96.767 ctx_pps=10.18,10.48,10.39,10.21,9.85,10.2 agree=1 rss_kb=40376/186956/192272 temp_mC=42538 t=00:50:47 secs=535
+R v9m320-k8 model=v9m320 size=320x320 k=8 skipped deadline
+R v9c320-k2 model=v9c320 size=320x320 k=2 skipped deadline
+R v9c320-k3 model=v9c320 size=320x320 k=3 skipped deadline
+R v9c320-k4 model=v9c320 size=320x320 k=4 skipped deadline
+R v9c320-k6 model=v9c320 size=320x320 k=6 skipped deadline
+R v9c320-k8 model=v9c320 size=320x320 k=8 skipped deadline
+SWEEP320-DONE 2026-12-07T00:50:47Z
+R v9c320-k1 model=v9c320 size=320x320 k=1 rc=0 pps=20.72 p50=48.703 p95=54.047 from=v9c320-k2 t=00:51:23
+R v9c320-k2 model=v9c320 size=320x320 k=2 rc=0 pps=41.07 wall_s=9.739 gain=1.983 solo_pps=20.72 solo_p50=48.703 ctx_p50=49.665,48.863 ctx_pps=20.54,20.74 agree=0 rss_kb=40380/122664/128152 temp_mC=43461 t=00:51:23 secs=20
+R v9c320-k3 model=v9c320 size=320x320 k=3 rc=0 pps=54.77 wall_s=10.955 gain=2.569 solo_pps=21.32 solo_p50=47.281 ctx_p50=53.601,53.719,54.577 ctx_pps=18.44,18.52,18.26 agree=0 rss_kb=40392/134416/140160 temp_mC=43461 t=00:51:45 secs=42
+R v9c320-k4 model=v9c320 size=320x320 k=4 rc=0 pps=56.88 wall_s=14.064 gain=2.406 solo_pps=23.64 solo_p50=42.28 ctx_p50=67.764,70.099,65.71,72.001 ctx_pps=14.88,14.36,15.15,14.22 agree=1 rss_kb=40392/146152/151604 temp_mC=43461 t=00:52:08 secs=65
+R v9c320-k6 model=v9c320 size=320x320 k=6 rc=0 pps=56.87 wall_s=21.101 gain=2.847 solo_pps=19.98 solo_p50=51.322 ctx_p50=103.1,104.418,105.29,108.439,100.263,103.336 ctx_pps=9.59,9.58,9.6,9.48,9.94,9.51 agree=1 rss_kb=40376/169616/175276 temp_mC=43461 t=00:52:40 secs=97
+R v9c320-k8 model=v9c320 size=320x320 k=8 rc=0 pps=55.94 wall_s=28.6 gain=2.663 solo_pps=21.01 solo_p50=48.724 ctx_p50=131.082,130.332,139.382,131.343,137.19,140.229,133.841,148.452 ctx_pps=7.62,7.39,7.2,7.27,7.25,7.14,7.25,6.99 agree=0 rss_kb=40392/193008/198864 temp_mC=42538 t=00:53:20 secs=137
+SWEEP320-DONE 2026-12-07T00:53:20Z
+[exit 0]
+:ok
