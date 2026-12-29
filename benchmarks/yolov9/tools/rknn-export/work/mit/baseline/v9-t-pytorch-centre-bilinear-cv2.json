@@ -1,0 +1,50 @@
+{
+ "n_images": 5000,
+ "n_detections": 871863,
+ "full_set": true,
+ "AP": 38.3,
+ "AP50": 53.09,
+ "AP75": 41.25,
+ "APs": 18.92,
+ "APm": 42.08,
+ "APl": 54.61,
+ "raw": {
+  "AP": 0.3830037091014179,
+  "AP50": 0.5309223176436033,
+  "AP75": 0.4125040872201859,
+  "APs": 0.18923445414714338,
+  "APm": 0.42075563487583034,
+  "APl": 0.546077545750027
+ },
+ "name": "v9-t",
+ "stage": "pytorch",
+ "mode": "centre",
+ "resample": "bilinear-cv2",
+ "size": 640,
+ "limit": null,
+ "torch": "2.4.1+cpu",
+ "checkpoint_sha256": "73a51422da00db19af048e876b392591065db8872ee1aa41d5d8354169141be2",
+ "mit_commit": "c4cb5f6f56102eceeaa7d75e23e1125cd0373eaf",
+ "load": {
+  "loaded": 1341,
+  "unused": 435,
+  "unused_layers": [
+   23,
+   26,
+   29,
+   30
+  ],
+  "class_neck_fitted": {
+   "22.heads.0": 80,
+   "22.heads.1": 80,
+   "22.heads.2": 80
+  }
+ },
+ "seconds": {
+  "wall": 375.99,
+  "prepare": 25.51,
+  "infer": 349.33,
+  "post": 94.59
+ },
+ "images_per_second": 13.3
+}

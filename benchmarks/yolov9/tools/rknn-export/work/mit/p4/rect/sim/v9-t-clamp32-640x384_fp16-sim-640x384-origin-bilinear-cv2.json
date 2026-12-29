@@ -1,0 +1,66 @@
+{
+ "n_images": 5000,
+ "n_detections": 850339,
+ "full_set": true,
+ "AP": 35.88,
+ "AP50": 50.3,
+ "AP75": 38.67,
+ "APs": 15.74,
+ "APm": 39.13,
+ "APl": 55.62,
+ "raw": {
+  "AP": 0.3587502227264044,
+  "AP50": 0.502977800310447,
+  "AP75": 0.3867208049029489,
+  "APs": 0.15739932316634336,
+  "APm": 0.39132457088159256,
+  "APl": 0.5561537120514093
+ },
+ "name": "v9-t",
+ "stage": "rknn-sim",
+ "rules": "reference",
+ "fused": true,
+ "logits": false,
+ "class_clamp": 32.0,
+ "mode": "origin",
+ "resample": "bilinear-cv2",
+ "size": [
+  640,
+  384
+ ],
+ "limit": null,
+ "model": "v9-t-fused-clamp32-640x384.onnx",
+ "onnx_sha256": "3aa47d41705a1dce2879b39fa7ad40a9e042d6303f737fdc398f2a09ffd9d1c3",
+ "checkpoint_sha256": "73a51422da00db19af048e876b392591065db8872ee1aa41d5d8354169141be2",
+ "mit_commit": "c4cb5f6f56102eceeaa7d75e23e1125cd0373eaf",
+ "build": {
+  "name": "v9-t-clamp32-640x384_fp16",
+  "mode": "fp16",
+  "quantized_algorithm": "normal",
+  "quantized_method": "channel",
+  "optimization_level": 3,
+  "auto_hybrid": false,
+  "auto_hybrid_cos_thresh": null,
+  "calib_policy": null,
+  "calib_set_id": null,
+  "calib_count": null,
+  "toolkit": "2.3.2",
+  "rknn_sha256": "6cab22083f8289556a145cdd4bdae71e5bcd3cb7cd61a21dee44067938dc25fc",
+  "float16_patterns": null,
+  "float16_layers": null,
+  "off_npu": {},
+  "outputs": null
+ },
+ "graph_id": "88877007573dc1cec979c5ca8fb7a3fe12cc1f23f73166dfa9fdee9d967391ba",
+ "rknn_sha256s": [
+  "6cab22083f8289556a145cdd4bdae71e5bcd3cb7cd61a21dee44067938dc25fc"
+ ],
+ "note": null,
+ "seconds": {
+  "wall": 516.51
+ },
+ "images_per_second": 9.68,
+ "label": "v9-t-clamp32-640x384_fp16",
+ "dets_sha256": "331dae197293e22e1096420e733b352dd7f49fa8dbd69aa4cbd52e77b3d09edd",
+ "ann_sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f"
+}

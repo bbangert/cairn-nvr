@@ -1,0 +1,370 @@
+{
+  "cameras": [
+    {
+      "backend": "rknn2",
+      "camera": 0,
+      "cap": 12,
+      "card_busy_share": 0.0721,
+      "cpu_cores_busy": 0.007,
+      "cpu_ms_per_frame": 1.45,
+      "cpu_s_process": 0.87,
+      "cpu_s_system": 0.09,
+      "cpu_s_user": 0.77,
+      "cpu_scope": "camera thread",
+      "decoder": {
+        "aus_accepted": 3583,
+        "discarded": 0,
+        "errinfo": 0,
+        "frames": 3583,
+        "frames_shown": 3583,
+        "info_changes": 1,
+        "input_full": 3535
+      },
+      "end": "duration",
+      "fps_achieved": 4.98,
+      "frame_ms": {
+        "mean": 99.4,
+        "p95": 107.787
+      },
+      "frames": 598,
+      "frames_processed": 598,
+      "full_passes_per_frame": 1.0,
+      "kinds_per_frame": {
+        "fullframe": 1.0,
+        "fullframe-overflow": 0.0,
+        "motion": 0.0,
+        "object": 0.0,
+        "recheck": 0.0,
+        "startup": 0.0,
+        "startup-tile": 0.0
+      },
+      "live": false,
+      "mode": "fullframe",
+      "overflow_frames": 0,
+      "pace": "realtime",
+      "pass_cpu_ms_per_frame": {
+        "mean": 3.0,
+        "p95": 3.485
+      },
+      "passes_per_frame": 1.0,
+      "passes_per_s": 4.98,
+      "phase_offset_ms": 0.0,
+      "pictures_decoded": 3583,
+      "realtime": {
+        "frames_due": 598,
+        "frames_processed": 598,
+        "frames_skipped": 0,
+        "latency_ms": {
+          "max": 101.93,
+          "mean": 92.32,
+          "p95": 94.634
+        }
+      },
+      "region_head": "yolo-split-i8",
+      "region_passes_per_frame": 0.0,
+      "region_side": 320,
+      "regions_per_frame_mean": 0.0,
+      "regions_per_frame_p95": 0.0,
+      "skip_secs": 0.0,
+      "stage_ms": {
+        "card": {
+          "mean": 86.885,
+          "p95": 88.958
+        },
+        "crop": {
+          "mean": 4.369,
+          "p95": 4.55
+        },
+        "decode": {
+          "mean": 7.291,
+          "p95": 14.24
+        },
+        "detect": {
+          "mean": 91.945,
+          "p95": 94.201
+        },
+        "head": {
+          "mean": 0.446,
+          "p95": 0.528
+        },
+        "motion": {
+          "mean": 0.001,
+          "p95": 0.001
+        },
+        "motion_blit": {
+          "mean": 0.001,
+          "p95": 0.001
+        },
+        "select": {
+          "mean": 0.001,
+          "p95": 0.002
+        },
+        "track": {
+          "mean": 0.16,
+          "p95": 0.187
+        },
+        "wait": {
+          "mean": 0.07,
+          "p95": 0.109
+        }
+      },
+      "start_au": 0,
+      "start_s": 0.0,
+      "startup": "full",
+      "wall_s": 120.08,
+      "zero_pass_frames_share": 0.0,
+      "zero_region_frames_share": 1.0
+    },
+    {
+      "backend": "rknn2",
+      "camera": 1,
+      "cap": 12,
+      "card_busy_share": 0.0722,
+      "cpu_cores_busy": 0.007,
+      "cpu_ms_per_frame": 1.49,
+      "cpu_s_process": 0.89,
+      "cpu_s_system": 0.05,
+      "cpu_s_user": 0.84,
+      "cpu_scope": "camera thread",
+      "decoder": {
+        "aus_accepted": 3594,
+        "discarded": 0,
+        "errinfo": 0,
+        "frames": 3587,
+        "frames_shown": 4487,
+        "info_changes": 1,
+        "input_full": 3573
+      },
+      "end": "duration",
+      "fps_achieved": 4.98,
+      "frame_ms": {
+        "mean": 99.485,
+        "p95": 107.705
+      },
+      "frames": 598,
+      "frames_processed": 598,
+      "full_passes_per_frame": 1.0,
+      "kinds_per_frame": {
+        "fullframe": 1.0,
+        "fullframe-overflow": 0.0,
+        "motion": 0.0,
+        "object": 0.0,
+        "recheck": 0.0,
+        "startup": 0.0,
+        "startup-tile": 0.0
+      },
+      "live": false,
+      "mode": "fullframe",
+      "overflow_frames": 0,
+      "pace": "realtime",
+      "pass_cpu_ms_per_frame": {
+        "mean": 3.009,
+        "p95": 3.48
+      },
+      "passes_per_frame": 1.0,
+      "passes_per_s": 4.98,
+      "phase_offset_ms": 100.0,
+      "pictures_decoded": 3587,
+      "realtime": {
+        "frames_due": 598,
+        "frames_processed": 598,
+        "frames_skipped": 0,
+        "latency_ms": {
+          "max": 98.05,
+          "mean": 92.3,
+          "p95": 94.556
+        }
+      },
+      "region_head": "yolo-split-i8",
+      "region_passes_per_frame": 0.0,
+      "region_side": 320,
+      "regions_per_frame_mean": 0.0,
+      "regions_per_frame_p95": 0.0,
+      "skip_secs": 30.0,
+      "stage_ms": {
+        "card": {
+          "mean": 86.866,
+          "p95": 88.915
+        },
+        "crop": {
+          "mean": 4.378,
+          "p95": 4.544
+        },
+        "decode": {
+          "mean": 7.389,
+          "p95": 14.355
+        },
+        "detect": {
+          "mean": 91.929,
+          "p95": 94.158
+        },
+        "head": {
+          "mean": 0.445,
+          "p95": 0.528
+        },
+        "motion": {
+          "mean": 0.001,
+          "p95": 0.001
+        },
+        "motion_blit": {
+          "mean": 0.001,
+          "p95": 0.001
+        },
+        "select": {
+          "mean": 0.001,
+          "p95": 0.002
+        },
+        "track": {
+          "mean": 0.165,
+          "p95": 0.197
+        },
+        "wait": {
+          "mean": 0.069,
+          "p95": 0.108
+        }
+      },
+      "start_au": 900,
+      "start_s": 0.0,
+      "startup": "full",
+      "wall_s": 119.99,
+      "zero_pass_frames_share": 0.0,
+      "zero_region_frames_share": 1.0
+    }
+  ],
+  "total": {
+    "backend": "rknn2",
+    "backends": {
+      "full": {
+        "blit_ms_per_pass": [
+          4.36,
+          4.38,
+          4.38
+        ],
+        "contexts": [
+          "0x00",
+          "0x00",
+          "0x00"
+        ],
+        "cpu_ms_per_pass": [
+          2.99,
+          3.03,
+          3.0
+        ],
+        "decode_ms_per_pass": [
+          0.45,
+          0.45,
+          0.44
+        ],
+        "input_mode": [
+          "mem-fd",
+          "mem-fd",
+          "mem-fd"
+        ],
+        "passes": [
+          399,
+          399,
+          398
+        ],
+        "per_pass": {
+          "blit_ms": 4.37,
+          "cpu_ms": 3.0,
+          "decode_ms": 0.45,
+          "passes": 1196,
+          "run_ms": 86.88,
+          "wait_ms": 0.07
+        },
+        "run_ms_per_pass": [
+          86.9,
+          86.86,
+          86.87
+        ],
+        "side": 640
+      },
+      "region": {
+        "blit_ms_per_pass": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "contexts": [
+          "0x00",
+          "0x00",
+          "0x00"
+        ],
+        "cpu_ms_per_pass": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "decode_ms_per_pass": [
+          null,
+          null,
+          null
+        ],
+        "input_mode": [
+          "mem-fd",
+          "mem-fd",
+          "mem-fd"
+        ],
+        "passes": [
+          0,
+          0,
+          0
+        ],
+        "per_pass": {
+          "blit_ms": 0.0,
+          "cpu_ms": 0.0,
+          "decode_ms": null,
+          "passes": 0,
+          "run_ms": 0.0,
+          "wait_ms": 0.0
+        },
+        "run_ms_per_pass": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "side": 320
+      }
+    },
+    "cameras": 2,
+    "cameras_ok": 2,
+    "cpu_cores_busy": 0.072,
+    "cpu_s_process": 8.65,
+    "duration_s": 120.0,
+    "first_failure": null,
+    "fps": 5.0,
+    "frames_due": 1196,
+    "frames_processed": 1196,
+    "frames_skipped": 0,
+    "latency_ms": {
+      "max": 101.93,
+      "mean": 92.31,
+      "p50": 91.93,
+      "p95": 94.6
+    },
+    "mode": "fullframe",
+    "pace": "realtime",
+    "passes_per_s": 9.96,
+    "peak_rss_mib": 158.7,
+    "phase": "spread",
+    "pools": {
+      "full": {
+        "busy_share": 0.2883,
+        "contexts": 3,
+        "occupied_share": 0.3043,
+        "passes": 1196,
+        "passes_per_s": 9.96
+      },
+      "region": {
+        "busy_share": 0.0,
+        "contexts": 3,
+        "occupied_share": 0.0,
+        "passes": 0,
+        "passes_per_s": 0.0
+      }
+    },
+    "startup_stagger_s": 0.0,
+    "wall_s": 120.13
+  }
+}

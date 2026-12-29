@@ -30,6 +30,22 @@ The [board guide](tools/rknn-export/work/regionpipe/native/BOARD.md) covers both
 
 The [RK3576 report](tools/rknn-export/work/rk3576-320/board/results.md) includes the 320 vs 640 sweep and earlier one-process-per-camera tests with startup failures. The [Green report](tools/rknn-export/work/regionpipe/green/results.md) used the December 7 single-process build with shared contexts. Distinguish steady-state misses from startup misses. The binary supports multiple streams, but its use in the December 24 discussion remains unconfirmed.
 
+## Additional experiments and artifacts
+
+| Question | Evidence |
+|---|---|
+| Did the Green run the model on two live streams? | [December 6 validation](yolov9-mit-ladder/board-p5t6.md) records both streams detecting on M in run 5. This separate, unpublished build used revision `d25da5f86d37d8d588ef7ab4d2402ef78e114d56`. It did not measure embedding costs. |
+| How did mixed models and rectangular inputs behave? | [21 additional capacity results](tracker-reeval/lowfps-campaign/capacity/out/table4.md), [raw rows](tracker-reeval/lowfps-campaign/capacity/out/results4.jsonl) and [driver](tracker-reeval/lowfps-campaign/capacity/matrix4.sh). |
+| How much did crop preparation cost? | [CPU, NPU and MNN measurements](tracker-reeval/lowfps-campaign/gpu/results/pace/) include idle and active runs. Check the prep and batch fields before comparing rows. |
+| What was the accuracy tradeoff? | [Detector and tracker tables](tracker-reeval/lowfps-campaign/e2e-detectors/), [68 simulator evaluations](tools/rknn-export/work/mit/quant/sim/summary.tsv), [float baselines](tools/rknn-export/work/mit/baseline/) and [board checks](yolov9-mit-ladder/board-p4.md). Some tracking tables use estimated throughput. |
+| Where are the six Green binaries? | [Square M/S/T](tools/rknn-export/work/mit/quant/builds/), [rectangular T](tools/rknn-export/work/mit/p4/rect/builds/) and [rectangular M/S](tools/mot-bench/data/work/lowfps/e2e-detectors/rect/builds/) match the capacity driver hashes. |
+| What ran on the RK1820 card? | [Four model and weight pairs](tools/rknn-export/work/regionpipe/deploy/models/), [deployment notes](tools/rknn-export/work/regionpipe/deploy/README.md), [Python reference](tools/rknn-export/work/regionpipe/regionpipe/) and [comparisons](tools/rknn-export/work/regionpipe/model_cmp/). These require the card backend. |
+| Where are individual runs? | [Green case summaries](tools/rknn-export/work/regionpipe/green/multi-20261207T060634Z/), [RK3576 camera timings](tools/rknn-export/work/rk3576-320/board/npucams/) and [mixed workloads](tools/rknn-export/work/rk3576-320/board/mix/). |
+
+The public copies use sample aliases and omit access instructions, private clip identifiers and session paths. The 59,090 per-frame records retain relative timing, pass counts and workload flags. Object detections, tracks, boxes and motion maps are excluded. Some reports retain anonymized aggregate class metrics. The seed-area regression test uses synthetic coordinates.
+
+Set `RKNN_EXPORT_DIR` to the Rockchip tools/rknn-export checkout for the conversion scripts. The archived experiments also reference external datasets, vendor libraries, and tracker helpers in sibling combined and appearance directories that are outside this archive.
+
 ## Reproduction requirements and gaps
 
 * The recorded local image was `docker.io/library/cairn-rockchip-aarch64:7dd19c57ac7a0c4b3efc22013f14ea059620dff6` ([build revision](https://github.com/bbangert/cairn-rockchip/tree/7dd19c57ac7a0c4b3efc22013f14ea059620dff6), core v0.1.12). No published copy was located. The published `ghcr.io/bbangert/cairn-nvr-aarch64:0.1.12` supports [yolov9split](../../plugins/cairn-detect/README.md), but lacks the equivalent Rockchip setup. Rockchip tag 0.1.1 [pins core v0.1.11](https://github.com/bbangert/cairn-rockchip/blob/v0.1.1/CORE_REF).

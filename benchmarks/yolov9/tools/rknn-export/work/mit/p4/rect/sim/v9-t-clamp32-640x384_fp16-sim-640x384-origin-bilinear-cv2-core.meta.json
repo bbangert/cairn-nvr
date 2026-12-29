@@ -1,0 +1,46 @@
+{
+ "name": "v9-t",
+ "stage": "rknn-sim",
+ "rules": "core",
+ "fused": true,
+ "logits": false,
+ "class_clamp": 32.0,
+ "mode": "origin",
+ "resample": "bilinear-cv2",
+ "size": [
+  640,
+  384
+ ],
+ "limit": null,
+ "model": "v9-t-fused-clamp32-640x384.onnx",
+ "onnx_sha256": "3aa47d41705a1dce2879b39fa7ad40a9e042d6303f737fdc398f2a09ffd9d1c3",
+ "checkpoint_sha256": "73a51422da00db19af048e876b392591065db8872ee1aa41d5d8354169141be2",
+ "mit_commit": "c4cb5f6f56102eceeaa7d75e23e1125cd0373eaf",
+ "build": {
+  "name": "v9-t-clamp32-640x384_fp16",
+  "mode": "fp16",
+  "quantized_algorithm": "normal",
+  "quantized_method": "channel",
+  "optimization_level": 3,
+  "auto_hybrid": false,
+  "auto_hybrid_cos_thresh": null,
+  "calib_policy": null,
+  "calib_set_id": null,
+  "calib_count": null,
+  "toolkit": "2.3.2",
+  "rknn_sha256": "6cab22083f8289556a145cdd4bdae71e5bcd3cb7cd61a21dee44067938dc25fc",
+  "float16_patterns": null,
+  "float16_layers": null,
+  "off_npu": {},
+  "outputs": null
+ },
+ "graph_id": "88877007573dc1cec979c5ca8fb7a3fe12cc1f23f73166dfa9fdee9d967391ba",
+ "rknn_sha256s": [
+  "6cab22083f8289556a145cdd4bdae71e5bcd3cb7cd61a21dee44067938dc25fc"
+ ],
+ "note": null,
+ "seconds": {
+  "wall": 516.51
+ },
+ "images_per_second": 9.68
+}

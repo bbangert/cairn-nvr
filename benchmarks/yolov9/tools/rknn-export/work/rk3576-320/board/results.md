@@ -18,7 +18,7 @@ Open: many cases report agree=0 (a context's output hash differs from context 0'
 
 ## End to end on the built-in NPU (region-probe --backend rknn2, commit 3681ce5), 2026-12-07
 Self-test: all PASS; 4 duplicated contexts give identical rows; v9-s 320 16–20 ms per pass alone, head decode 0.2 ms;
-4 contexts 142–151 passes/s. N cameras = N processes on footage/cam2-20261207a.h264 (quiet home scene), 5 fps,
+4 contexts 142–151 passes/s. N cameras = N processes on footage/sample-B.h264 (quiet home scene), 5 fps,
 120 s, v9-s 320 regions + v9-s 640 full. Whole run / after the first 30 s:
 
 | mode | cameras | passes/s (whole) | frames missed (whole) | steady: missed | steady latency p50 / p95 / max ms | steady passes/s | CPU cores (whole) |
@@ -48,7 +48,7 @@ Reading: with cap 3 the pipeline is never slower than full frame (busy: equal; q
 latency, 16 cameras clean in steady state); Frigate's cap 12 saturates the NPU at 4 busy cameras.
 
 ### Mixed busy + quiet cameras (after the 0.17.1 update; self-test PASS, same speeds), v9-s, 5 fps, 120 s
-Busy = mot17-09 looped, quiet = cam2 footage; steady = after the first 30 s. Per-camera logs: mix/.
+Busy = mot17-09 looped, quiet = sample-B footage; steady = after the first 30 s. Per-camera logs: mix/.
 
 | cap | cameras that ran | busy: missed / latency p50, p95 ms / passes/s | quiet: missed / latency p50, p95 ms / passes/s |
 |---|---|---|---|

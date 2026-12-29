@@ -1,0 +1,70 @@
+{
+ "name": "v9s_pp_320",
+ "toolkit": "1.2.0",
+ "target_platform": "rk1820",
+ "onnx": "v9s_pp_320.onnx",
+ "onnx_sha256": "8cd8235bdaaceb378ef6af2fa3bb71d7993d1cca08bc1eb557be7abd6101538e",
+ "input": "images",
+ "input_attrs": {
+  "dtype": "uint8",
+  "layout": "NHWC"
+ },
+ "mean": "0,0,0",
+ "std": "255,255,255",
+ "quantized_dtype": "w8a8",
+ "quantized_algorithm": "normal",
+ "quantized_method": "channel",
+ "quantized": true,
+ "subgraph_dtype_target": [
+  [
+   [
+    "dfl0_sm_sw",
+    "dfl1_sm_sw",
+    "dfl2_sm_sw",
+    "sum0_r",
+    "sum1_r",
+    "sum2_r",
+    "cls0_r",
+    "cls1_r",
+    "cls2_r"
+   ],
+   [
+    "dets"
+   ],
+   "w16a16"
+  ]
+ ],
+ "core_num": 1,
+ "dataset": "/workspaces/cairn-nvr/tools/rknn-export/work/mit/sizes/calib/coco320/dataset.txt",
+ "input_size": 320,
+ "dataset_frames": 200,
+ "steps": {
+  "load": 0,
+  "build": 0,
+  "export": 0
+ },
+ "files": {
+  "v9s_pp_320.rknn": {
+   "sha256": "5e27dacf3553960a499a5ab42932b9d292fff2e101c646532886198b7514d8e4",
+   "bytes": 446216
+  },
+  "v9s_pp_320.weight": {
+   "sha256": "d151e0d5e6a02e57be96399a48c04315f8abc8fc613d021c6c065dfd1733c30e",
+   "bytes": 7969792
+  }
+ },
+ "seconds": 33.7,
+ "simulator": {
+  "status": "ok",
+  "images": [
+   "000000000139.jpg",
+   "000000000285.jpg",
+   "000000000632.jpg",
+   "000000000724.jpg",
+   "000000000776.jpg",
+   "000000000785.jpg",
+   "000000000802.jpg",
+   "000000000872.jpg"
+  ]
+ }
+}

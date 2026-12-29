@@ -1,0 +1,15 @@
+B v9m384 2 3
+E v9m384 2 npu 2
+E v9m384 2 npu 5
+E v9m384 2 gpu 5
+B v9s384 2 5
+E v9s384 2 npu 2
+E v9s384 2 npu 5
+E v9s384 2 gpu 5
+B v9m384+v9m 2 2
+E v9m384+v9m 2 npu 5
+E v9m384+v9m 2 gpu 5
+N v9m384 1
+N v9m384 3
+N v9m384 4
+E v9m384 4 npu 5

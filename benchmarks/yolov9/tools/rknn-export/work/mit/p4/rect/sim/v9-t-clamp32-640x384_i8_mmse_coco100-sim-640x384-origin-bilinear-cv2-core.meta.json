@@ -1,0 +1,46 @@
+{
+ "name": "v9-t",
+ "stage": "rknn-sim",
+ "rules": "core",
+ "fused": true,
+ "logits": false,
+ "class_clamp": 32.0,
+ "mode": "origin",
+ "resample": "bilinear-cv2",
+ "size": [
+  640,
+  384
+ ],
+ "limit": null,
+ "model": "v9-t-fused-clamp32-640x384.onnx",
+ "onnx_sha256": "3aa47d41705a1dce2879b39fa7ad40a9e042d6303f737fdc398f2a09ffd9d1c3",
+ "checkpoint_sha256": "73a51422da00db19af048e876b392591065db8872ee1aa41d5d8354169141be2",
+ "mit_commit": "c4cb5f6f56102eceeaa7d75e23e1125cd0373eaf",
+ "build": {
+  "name": "v9-t-clamp32-640x384_i8_mmse_coco100",
+  "mode": "i8",
+  "quantized_algorithm": "mmse",
+  "quantized_method": "channel",
+  "optimization_level": 3,
+  "auto_hybrid": false,
+  "auto_hybrid_cos_thresh": null,
+  "calib_policy": "coco640x384",
+  "calib_set_id": "c30792f22330b620",
+  "calib_count": 100,
+  "toolkit": "2.3.2",
+  "rknn_sha256": "c58256dfc09f20cddafb1e97f6dc6127d83a0a41453a4e3c3de2de2416894409",
+  "float16_patterns": null,
+  "float16_layers": 0,
+  "off_npu": {},
+  "outputs": null
+ },
+ "graph_id": "7960db73a6890e681fdebb3f3573e8c4fe83d682a1d014330e527ac13eec3c68",
+ "rknn_sha256s": [
+  "c58256dfc09f20cddafb1e97f6dc6127d83a0a41453a4e3c3de2de2416894409"
+ ],
+ "note": null,
+ "seconds": {
+  "wall": 509.9
+ },
+ "images_per_second": 9.81
+}

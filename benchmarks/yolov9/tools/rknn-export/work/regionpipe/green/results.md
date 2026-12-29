@@ -1,6 +1,6 @@
 # HA Green (RK3566), region pipeline on the built-in NPU, 2026-12-07 06:06–06:38 UTC (add-on stopped)
 region-probe 5165634 (binary 6323ecd1…), one process, N cameras sharing K=3 region + K=3 full contexts, `--cap 3`,
-governor performance, 120 s realtime per case, 1080p30 clips decoded in full (quiet = cam2-20261207a, busy = mot17-09 x10).
+governor performance, 120 s realtime per case, 1080p30 clips decoded in full (quiet = sample-B, busy = mot17-09 x10).
 Self-test: v9-s 320 = 24 ms/pass (42 passes/s), contexts identical. Steady = 30–115 s of each camera's run.
 Earlier stops today for failed harness attempts: 05:13–05:26, 05:40–05:50.
 

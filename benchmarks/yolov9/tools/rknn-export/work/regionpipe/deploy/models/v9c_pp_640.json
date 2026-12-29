@@ -1,0 +1,69 @@
+{
+ "name": "v9c_pp_640",
+ "toolkit": "1.2.0",
+ "target_platform": "rk1820",
+ "onnx": "v9c_pp_640.onnx",
+ "onnx_sha256": "585dd727670ecd639fd8313d32d31df70f4de01c69b87217faf04ffa096a9974",
+ "input": "images",
+ "input_attrs": {
+  "dtype": "uint8",
+  "layout": "NHWC"
+ },
+ "mean": "0,0,0",
+ "std": "255,255,255",
+ "quantized_dtype": "w8a8",
+ "quantized_algorithm": "normal",
+ "quantized_method": "channel",
+ "quantized": true,
+ "subgraph_dtype_target": [
+  [
+   [
+    "dfl0_sm_sw",
+    "dfl1_sm_sw",
+    "dfl2_sm_sw",
+    "sum0_r",
+    "sum1_r",
+    "sum2_r",
+    "cls0_r",
+    "cls1_r",
+    "cls2_r"
+   ],
+   [
+    "dets"
+   ],
+   "w16a16"
+  ]
+ ],
+ "core_num": 1,
+ "dataset": "/workspaces/cairn-nvr/tools/rknn-export/work/rknn3/calib/coco640_200.txt",
+ "dataset_frames": 200,
+ "steps": {
+  "load": 0,
+  "build": 0,
+  "export": 0
+ },
+ "files": {
+  "v9c_pp_640.rknn": {
+   "sha256": "c11b2892eef8e907224f3f983d72d648e57837c0e5be10a10ce4f761b53c663c",
+   "bytes": 576776
+  },
+  "v9c_pp_640.weight": {
+   "sha256": "fa6dcbb48bca91087b25dcee78c63b59df446fc8fbf88550c10b3795af8b7107",
+   "bytes": 26676736
+  }
+ },
+ "seconds": 399.8,
+ "simulator": {
+  "status": "ok",
+  "images": [
+   "000000000139.jpg",
+   "000000000285.jpg",
+   "000000000632.jpg",
+   "000000000724.jpg",
+   "000000000776.jpg",
+   "000000000785.jpg",
+   "000000000802.jpg",
+   "000000000872.jpg"
+  ]
+ }
+}

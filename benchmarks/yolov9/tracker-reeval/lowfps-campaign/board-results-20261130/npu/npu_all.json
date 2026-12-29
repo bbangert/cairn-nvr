@@ -1,0 +1,1240 @@
+{
+ "env_start": {
+  "time_utc": "2026-11-30T14:59:01Z",
+  "machine": "aarch64",
+  "python": "3.11.2",
+  "numpy": "1.24.2",
+  "rknn_lib": "/opt/rknn/librknnrt.so",
+  "fake": false,
+  "loadavg": "1.69 1.27 1.16 2/270 1",
+  "cpufreq": {
+   "cpu0": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu1": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu2": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu3": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   }
+  },
+  "devfreq": {
+   "fde40000.npu": {
+    "governor": "rknpu_ondemand",
+    "cur_freq": "900000000",
+    "max_freq": "900000000"
+   },
+   "fde60000.gpu": {
+    "governor": "simple_ondemand",
+    "cur_freq": "200000000",
+    "max_freq": "800000000"
+   },
+   "fdf40000.rkvenc": {
+    "governor": "venc_ondemand",
+    "cur_freq": "0",
+    "max_freq": "400000000"
+   },
+   "fdf80200.rkvdec": {
+    "governor": "vdec2_ondemand",
+    "cur_freq": "297000000",
+    "max_freq": "400000000"
+   }
+  },
+  "rknpu_load": "NPU load: 46%",
+  "rknpu_version": "RKNPU driver: v0.9.8",
+  "rknpu_freq": "900000000",
+  "temps": [
+   36.111,
+   35.0
+  ],
+  "mem_available_kb": "2272804"
+ },
+ "bench": [
+  {
+   "model": "osnet_x0_25_128_i8.rknn",
+   "batch": 1,
+   "input_nhwc": [
+    1,
+    128,
+    64,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 17.8,
+    "weight_mb": 0.31,
+    "internal_mb": 0.11,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       1,
+       128,
+       64,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       1,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.13675150275230408
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     1,
+     512
+    ],
+    "cos_vs_sim": [
+     0.99451
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.251,
+    "p50": 0.232,
+    "p95": 0.41,
+    "p99": 0.538,
+    "min": 0.16,
+    "max": 0.606
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 5.489,
+    "p50": 2.663,
+    "p95": 3.669,
+    "p99": 66.621,
+    "min": 2.314,
+    "max": 73.538
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.274,
+    "p50": 0.263,
+    "p95": 0.491,
+    "p99": 0.566,
+    "min": 0.138,
+    "max": 0.674
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 6.014,
+    "p50": 3.179,
+    "p95": 4.395,
+    "p99": 67.212,
+    "min": 2.641,
+    "max": 74.508
+   },
+   "run_ms_per_crop_p50": 2.663,
+   "total_ms_per_crop_p50": 3.179,
+   "crops_per_s_at_total_p50": 314.6,
+   "npu_load_mean": 59.5,
+   "npu_load_max": 70,
+   "npu_load_samples": 2
+  },
+  {
+   "model": "osnet_x0_25_256_b4_i8.rknn",
+   "batch": 4,
+   "input_nhwc": [
+    4,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 25.2,
+    "weight_mb": 0.33,
+    "internal_mb": 2.1,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       4,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       4,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.08302375674247742
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     4,
+     512
+    ],
+    "cos_vs_sim": [
+     0.99836,
+     0.99687,
+     0.99731,
+     0.99825
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.53,
+    "p50": 0.499,
+    "p95": 0.766,
+    "p99": 0.951,
+    "min": 0.382,
+    "max": 1.669
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 35.18,
+    "p50": 19.674,
+    "p95": 82.642,
+    "p99": 85.232,
+    "min": 18.146,
+    "max": 87.545
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.363,
+    "p50": 0.355,
+    "p95": 0.51,
+    "p99": 0.668,
+    "min": 0.229,
+    "max": 0.983
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 36.073,
+    "p50": 20.502,
+    "p95": 83.708,
+    "p99": 86.686,
+    "min": 18.822,
+    "max": 88.473
+   },
+   "run_ms_per_crop_p50": 4.919,
+   "total_ms_per_crop_p50": 5.125,
+   "crops_per_s_at_total_p50": 195.1,
+   "npu_load_mean": 94.4,
+   "npu_load_max": 96,
+   "npu_load_samples": 11
+  },
+  {
+   "model": "osnet_x0_25_256_b8_i8.rknn",
+   "batch": 8,
+   "input_nhwc": [
+    8,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 33.5,
+    "weight_mb": 0.33,
+    "internal_mb": 4.19,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       8,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       8,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.08302375674247742
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     8,
+     512
+    ],
+    "cos_vs_sim": [
+     0.99821,
+     0.99653,
+     0.99704,
+     0.99851,
+     0.99647,
+     0.99553,
+     0.99611,
+     0.99763
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.774,
+    "p50": 0.76,
+    "p95": 0.964,
+    "p99": 1.097,
+    "min": 0.576,
+    "max": 1.315
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 58.882,
+    "p50": 39.049,
+    "p95": 100.299,
+    "p99": 106.635,
+    "min": 36.727,
+    "max": 110.361
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.378,
+    "p50": 0.36,
+    "p95": 0.468,
+    "p99": 0.606,
+    "min": 0.264,
+    "max": 0.769
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 60.034,
+    "p50": 40.107,
+    "p95": 101.534,
+    "p99": 108.125,
+    "min": 38.048,
+    "max": 111.48
+   },
+   "run_ms_per_crop_p50": 4.881,
+   "total_ms_per_crop_p50": 5.013,
+   "crops_per_s_at_total_p50": 199.5,
+   "npu_load_mean": 96.9,
+   "npu_load_max": 97,
+   "npu_load_samples": 19
+  },
+  {
+   "model": "osnet_x0_25_256_i8.rknn",
+   "batch": 1,
+   "input_nhwc": [
+    1,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 20.4,
+    "weight_mb": 0.33,
+    "internal_mb": 0.49,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       1,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       1,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.08302528411149979
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     1,
+     512
+    ],
+    "cos_vs_sim": [
+     0.99742
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.308,
+    "p50": 0.281,
+    "p95": 0.504,
+    "p99": 0.695,
+    "min": 0.219,
+    "max": 0.779
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 11.826,
+    "p50": 5.778,
+    "p95": 68.859,
+    "p99": 70.79,
+    "min": 5.309,
+    "max": 75.098
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.307,
+    "p50": 0.284,
+    "p95": 0.441,
+    "p99": 0.588,
+    "min": 0.169,
+    "max": 0.999
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 12.44,
+    "p50": 6.395,
+    "p95": 69.563,
+    "p99": 71.723,
+    "min": 5.712,
+    "max": 76.141
+   },
+   "run_ms_per_crop_p50": 5.778,
+   "total_ms_per_crop_p50": 6.395,
+   "crops_per_s_at_total_p50": 156.4,
+   "npu_load_mean": 82.2,
+   "npu_load_max": 86,
+   "npu_load_samples": 4
+  },
+  {
+   "model": "osnet_x0_25_256_i8_mmse.rknn",
+   "batch": 1,
+   "input_nhwc": [
+    1,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 15.5,
+    "weight_mb": 0.33,
+    "internal_mb": 0.49,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       1,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.021895118057727814
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       1,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.07314974069595337
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     1,
+     512
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.289,
+    "p50": 0.268,
+    "p95": 0.405,
+    "p99": 0.579,
+    "min": 0.225,
+    "max": 0.784
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 10.598,
+    "p50": 5.66,
+    "p95": 68.683,
+    "p99": 70.316,
+    "min": 5.229,
+    "max": 75.783
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.283,
+    "p50": 0.261,
+    "p95": 0.409,
+    "p99": 0.512,
+    "min": 0.178,
+    "max": 0.679
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 11.171,
+    "p50": 6.238,
+    "p95": 69.34,
+    "p99": 71.031,
+    "min": 5.673,
+    "max": 76.734
+   },
+   "run_ms_per_crop_p50": 5.66,
+   "total_ms_per_crop_p50": 6.238,
+   "crops_per_s_at_total_p50": 160.3,
+   "npu_load_mean": 81.2,
+   "npu_load_max": 86,
+   "npu_load_samples": 4
+  },
+  {
+   "model": "osnet_x0_25_256_rb4_i8.rknn",
+   "batch": 4,
+   "input_nhwc": [
+    4,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 15.2,
+    "weight_mb": 0.33,
+    "internal_mb": 0.49,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       4,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       4,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.08302528411149979
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     4,
+     512
+    ],
+    "cos_vs_sim": [
+     0.99742,
+     0.99716,
+     0.99463,
+     0.99818
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.358,
+    "p50": 0.338,
+    "p95": 0.505,
+    "p99": 0.622,
+    "min": 0.279,
+    "max": 0.757
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 41.975,
+    "p50": 23.202,
+    "p95": 88.69,
+    "p99": 91.908,
+    "min": 20.764,
+    "max": 93.167
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.264,
+    "p50": 0.24,
+    "p95": 0.371,
+    "p99": 0.547,
+    "min": 0.219,
+    "max": 0.78
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 42.597,
+    "p50": 23.837,
+    "p95": 89.301,
+    "p99": 92.852,
+    "min": 21.294,
+    "max": 93.981
+   },
+   "run_ms_per_crop_p50": 5.801,
+   "total_ms_per_crop_p50": 5.959,
+   "crops_per_s_at_total_p50": 167.8,
+   "npu_load_mean": 85.6,
+   "npu_load_max": 89,
+   "npu_load_samples": 13
+  },
+  {
+   "model": "osnet_x1_0_256_i8.rknn",
+   "batch": 1,
+   "input_nhwc": [
+    1,
+    256,
+    128,
+    3
+   ],
+   "info": {
+    "api": "2.3.2 (429f97ae6b@2025-04-09T09:09:27)",
+    "drv": "0.9.8",
+    "init_ms": 24.3,
+    "weight_mb": 2.57,
+    "internal_mb": 1.31,
+    "inputs": [
+     {
+      "name": "input",
+      "dims": [
+       1,
+       256,
+       128,
+       3
+      ],
+      "fmt": 1,
+      "type": 2,
+      "zp": -14,
+      "scale": 0.01865844801068306
+     }
+    ],
+    "outputs": [
+     {
+      "name": "output",
+      "dims": [
+       1,
+       512
+      ],
+      "fmt": 3,
+      "type": 2,
+      "zp": -128,
+      "scale": 0.0879242941737175
+     }
+    ]
+   },
+   "check": {
+    "finite": true,
+    "out_shape": [
+     1,
+     512
+    ],
+    "cos_vs_sim": [
+     0.8508
+    ]
+   },
+   "iters": 300,
+   "warmup": 30,
+   "inputs_set_ms": {
+    "n": 300,
+    "mean": 0.325,
+    "p50": 0.306,
+    "p95": 0.445,
+    "p99": 0.724,
+    "min": 0.233,
+    "max": 1.022
+   },
+   "run_ms": {
+    "n": 300,
+    "mean": 32.878,
+    "p50": 18.131,
+    "p95": 80.81,
+    "p99": 83.69,
+    "min": 16.757,
+    "max": 90.322
+   },
+   "outputs_get_release_ms": {
+    "n": 300,
+    "mean": 0.34,
+    "p50": 0.339,
+    "p95": 0.459,
+    "p99": 0.567,
+    "min": 0.206,
+    "max": 0.963
+   },
+   "total_ms": {
+    "n": 300,
+    "mean": 33.543,
+    "p50": 18.827,
+    "p95": 81.696,
+    "p99": 84.346,
+    "min": 17.221,
+    "max": 91.012
+   },
+   "run_ms_per_crop_p50": 18.131,
+   "total_ms_per_crop_p50": 18.827,
+   "crops_per_s_at_total_p50": 53.1,
+   "npu_load_mean": 93.6,
+   "npu_load_max": 96,
+   "npu_load_samples": 11
+  }
+ ],
+ "pace": [
+  {
+   "model": "osnet_x0_25_256_b4_i8.rknn",
+   "batch": 4,
+   "secs_per_rate": 15.0,
+   "rates": [
+    {
+     "target_crops_per_s": 5.0,
+     "seconds": 15.0,
+     "calls": 19,
+     "achieved_crops_per_s": 5.07,
+     "latency_ms": {
+      "n": 19,
+      "mean": 27.644,
+      "p50": 19.601,
+      "p95": 62.303,
+      "p99": 76.782,
+      "min": 19.244,
+      "max": 80.402
+     },
+     "start_lateness_ms": {
+      "n": 19,
+      "mean": 0.122,
+      "p50": 0.118,
+      "p95": 0.162,
+      "p99": 0.216,
+      "min": 0.007,
+      "max": 0.23
+     },
+     "loadavg_end": "2.32 1.61 1.30 1/270 9",
+     "npu_load_mean": 50.4,
+     "npu_load_max": 78,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 10.0,
+     "seconds": 15.0,
+     "calls": 38,
+     "achieved_crops_per_s": 10.13,
+     "latency_ms": {
+      "n": 38,
+      "mean": 34.042,
+      "p50": 20.334,
+      "p95": 73.813,
+      "p99": 75.68,
+      "min": 19.583,
+      "max": 76.157
+     },
+     "start_lateness_ms": {
+      "n": 38,
+      "mean": 0.141,
+      "p50": 0.146,
+      "p95": 0.179,
+      "p99": 0.204,
+      "min": 0.005,
+      "max": 0.208
+     },
+     "loadavg_end": "1.87 1.55 1.28 4/270 10",
+     "npu_load_mean": 48.8,
+     "npu_load_max": 54,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 20.0,
+     "seconds": 15.0,
+     "calls": 75,
+     "achieved_crops_per_s": 20.0,
+     "latency_ms": {
+      "n": 75,
+      "mean": 26.72,
+      "p50": 21.336,
+      "p95": 55.143,
+      "p99": 67.022,
+      "min": 19.351,
+      "max": 82.836
+     },
+     "start_lateness_ms": {
+      "n": 75,
+      "mean": 0.143,
+      "p50": 0.14,
+      "p95": 0.201,
+      "p99": 0.248,
+      "min": 0.008,
+      "max": 0.258
+     },
+     "loadavg_end": "2.05 1.60 1.30 1/270 11",
+     "npu_load_mean": 53.9,
+     "npu_load_max": 62,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 40.0,
+     "seconds": 15.0,
+     "calls": 150,
+     "achieved_crops_per_s": 40.0,
+     "latency_ms": {
+      "n": 150,
+      "mean": 35.653,
+      "p50": 21.092,
+      "p95": 79.771,
+      "p99": 84.719,
+      "min": 19.406,
+      "max": 85.304
+     },
+     "start_lateness_ms": {
+      "n": 150,
+      "mean": 0.143,
+      "p50": 0.14,
+      "p95": 0.203,
+      "p99": 0.262,
+      "min": 0.005,
+      "max": 0.271
+     },
+     "loadavg_end": "1.96 1.60 1.31 1/270 12",
+     "npu_load_mean": 62.3,
+     "npu_load_max": 70,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": "max",
+     "seconds": 15.07,
+     "calls": 408,
+     "achieved_crops_per_s": 108.27,
+     "latency_ms": {
+      "n": 408,
+      "mean": 36.932,
+      "p50": 20.856,
+      "p95": 83.587,
+      "p99": 87.913,
+      "min": 19.181,
+      "max": 92.059
+     },
+     "start_lateness_ms": null,
+     "loadavg_end": "2.21 1.67 1.34 1/270 13",
+     "npu_load_mean": 93.0,
+     "npu_load_max": 96,
+     "npu_load_samples": 16
+    }
+   ]
+  },
+  {
+   "model": "osnet_x0_25_256_i8.rknn",
+   "batch": 1,
+   "secs_per_rate": 15.0,
+   "rates": [
+    {
+     "target_crops_per_s": 5.0,
+     "seconds": 15.0,
+     "calls": 75,
+     "achieved_crops_per_s": 5.0,
+     "latency_ms": {
+      "n": 75,
+      "mean": 22.056,
+      "p50": 6.402,
+      "p95": 64.4,
+      "p99": 66.91,
+      "min": 5.99,
+      "max": 69.874
+     },
+     "start_lateness_ms": {
+      "n": 75,
+      "mean": 0.134,
+      "p50": 0.135,
+      "p95": 0.169,
+      "p99": 0.173,
+      "min": 0.003,
+      "max": 0.174
+     },
+     "loadavg_end": "1.79 1.61 1.32 3/270 14",
+     "npu_load_mean": 48.3,
+     "npu_load_max": 54,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 10.0,
+     "seconds": 15.0,
+     "calls": 150,
+     "achieved_crops_per_s": 10.0,
+     "latency_ms": {
+      "n": 150,
+      "mean": 19.575,
+      "p50": 7.476,
+      "p95": 57.178,
+      "p99": 71.95,
+      "min": 5.989,
+      "max": 77.846
+     },
+     "start_lateness_ms": {
+      "n": 150,
+      "mean": 0.204,
+      "p50": 0.142,
+      "p95": 0.3,
+      "p99": 2.048,
+      "min": 0.005,
+      "max": 2.97
+     },
+     "loadavg_end": "1.47 1.55 1.30 1/270 15",
+     "npu_load_mean": 50.0,
+     "npu_load_max": 57,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 20.0,
+     "seconds": 15.0,
+     "calls": 300,
+     "achieved_crops_per_s": 20.0,
+     "latency_ms": {
+      "n": 300,
+      "mean": 21.672,
+      "p50": 6.947,
+      "p95": 64.333,
+      "p99": 68.233,
+      "min": 5.988,
+      "max": 70.577
+     },
+     "start_lateness_ms": {
+      "n": 300,
+      "mean": 2.009,
+      "p50": 0.148,
+      "p95": 14.495,
+      "p99": 18.41,
+      "min": 0.005,
+      "max": 20.78
+     },
+     "loadavg_end": "1.39 1.52 1.30 4/270 16",
+     "npu_load_mean": 53.3,
+     "npu_load_max": 58,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 40.0,
+     "seconds": 15.0,
+     "calls": 565,
+     "achieved_crops_per_s": 37.67,
+     "latency_ms": {
+      "n": 565,
+      "mean": 16.104,
+      "p50": 6.49,
+      "p95": 63.97,
+      "p99": 69.54,
+      "min": 5.955,
+      "max": 72.254
+     },
+     "start_lateness_ms": {
+      "n": 565,
+      "mean": 7.512,
+      "p50": 0.195,
+      "p95": 39.149,
+      "p99": 44.791,
+      "min": 0.011,
+      "max": 47.526
+     },
+     "loadavg_end": "1.53 1.54 1.31 2/270 17",
+     "npu_load_mean": 62.0,
+     "npu_load_max": 66,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": "max",
+     "seconds": 15.0,
+     "calls": 1289,
+     "achieved_crops_per_s": 85.93,
+     "latency_ms": {
+      "n": 1289,
+      "mean": 11.626,
+      "p50": 6.36,
+      "p95": 69.71,
+      "p99": 71.275,
+      "min": 5.717,
+      "max": 75.866
+     },
+     "start_lateness_ms": null,
+     "loadavg_end": "1.49 1.53 1.31 2/270 18",
+     "npu_load_mean": 82.3,
+     "npu_load_max": 85,
+     "npu_load_samples": 15
+    }
+   ]
+  },
+  {
+   "model": "osnet_x1_0_256_i8.rknn",
+   "batch": 1,
+   "secs_per_rate": 15.0,
+   "rates": [
+    {
+     "target_crops_per_s": 5.0,
+     "seconds": 15.0,
+     "calls": 75,
+     "achieved_crops_per_s": 5.0,
+     "latency_ms": {
+      "n": 75,
+      "mean": 30.932,
+      "p50": 19.341,
+      "p95": 69.875,
+      "p99": 78.819,
+      "min": 17.749,
+      "max": 83.639
+     },
+     "start_lateness_ms": {
+      "n": 75,
+      "mean": 0.146,
+      "p50": 0.148,
+      "p95": 0.204,
+      "p99": 0.247,
+      "min": 0.004,
+      "max": 0.293
+     },
+     "loadavg_end": "1.46 1.52 1.31 1/270 19",
+     "npu_load_mean": 57.3,
+     "npu_load_max": 84,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 10.0,
+     "seconds": 15.0,
+     "calls": 150,
+     "achieved_crops_per_s": 10.0,
+     "latency_ms": {
+      "n": 150,
+      "mean": 36.028,
+      "p50": 19.275,
+      "p95": 80.445,
+      "p99": 82.268,
+      "min": 17.679,
+      "max": 84.778
+     },
+     "start_lateness_ms": {
+      "n": 150,
+      "mean": 0.148,
+      "p50": 0.135,
+      "p95": 0.22,
+      "p99": 0.391,
+      "min": 0.006,
+      "max": 0.598
+     },
+     "loadavg_end": "1.51 1.53 1.31 4/279 20",
+     "npu_load_mean": 61.3,
+     "npu_load_max": 67,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 20.0,
+     "seconds": 15.0,
+     "calls": 300,
+     "achieved_crops_per_s": 20.0,
+     "latency_ms": {
+      "n": 300,
+      "mean": 34.547,
+      "p50": 19.012,
+      "p95": 76.777,
+      "p99": 80.72,
+      "min": 17.583,
+      "max": 83.122
+     },
+     "start_lateness_ms": {
+      "n": 300,
+      "mean": 5.175,
+      "p50": 0.208,
+      "p95": 27.009,
+      "p99": 30.935,
+      "min": 0.006,
+      "max": 33.294
+     },
+     "loadavg_end": "1.62 1.55 1.33 1/270 21",
+     "npu_load_mean": 76.5,
+     "npu_load_max": 85,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": 40.0,
+     "seconds": 15.01,
+     "calls": 436,
+     "achieved_crops_per_s": 29.05,
+     "latency_ms": {
+      "n": 436,
+      "mean": 33.917,
+      "p50": 19.027,
+      "p95": 81.719,
+      "p99": 84.588,
+      "min": 17.461,
+      "max": 88.263
+     },
+     "start_lateness_ms": {
+      "n": 436,
+      "mean": 23.843,
+      "p50": 15.394,
+      "p95": 69.386,
+      "p99": 73.893,
+      "min": 0.005,
+      "max": 77.988
+     },
+     "loadavg_end": "2.07 1.66 1.36 3/269 22",
+     "npu_load_mean": 92.7,
+     "npu_load_max": 96,
+     "npu_load_samples": 15
+    },
+    {
+     "target_crops_per_s": "max",
+     "seconds": 15.01,
+     "calls": 448,
+     "achieved_crops_per_s": 29.85,
+     "latency_ms": {
+      "n": 448,
+      "mean": 33.487,
+      "p50": 19.033,
+      "p95": 81.937,
+      "p99": 84.348,
+      "min": 17.452,
+      "max": 89.33
+     },
+     "start_lateness_ms": null,
+     "loadavg_end": "2.22 1.71 1.38 2/269 23",
+     "npu_load_mean": 94.9,
+     "npu_load_max": 96,
+     "npu_load_samples": 15
+    }
+   ]
+  }
+ ],
+ "env_end": {
+  "time_utc": "2026-11-30T15:03:59Z",
+  "machine": "aarch64",
+  "python": "3.11.2",
+  "numpy": "1.24.2",
+  "rknn_lib": "/opt/rknn/librknnrt.so",
+  "fake": false,
+  "loadavg": "2.22 1.71 1.38 2/269 23",
+  "cpufreq": {
+   "cpu0": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu1": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu2": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   },
+   "cpu3": {
+    "governor": "performance",
+    "cur_khz": "1800000"
+   }
+  },
+  "devfreq": {
+   "fde40000.npu": {
+    "governor": "rknpu_ondemand",
+    "cur_freq": "900000000",
+    "max_freq": "900000000"
+   },
+   "fde60000.gpu": {
+    "governor": "simple_ondemand",
+    "cur_freq": "200000000",
+    "max_freq": "800000000"
+   },
+   "fdf40000.rkvenc": {
+    "governor": "venc_ondemand",
+    "cur_freq": "0",
+    "max_freq": "400000000"
+   },
+   "fdf80200.rkvdec": {
+    "governor": "vdec2_ondemand",
+    "cur_freq": "297000000",
+    "max_freq": "400000000"
+   }
+  },
+  "rknpu_load": "NPU load: 95%",
+  "rknpu_version": "RKNPU driver: v0.9.8",
+  "rknpu_freq": "900000000",
+  "temps": [
+   36.666,
+   35.0
+  ],
+  "mem_available_kb": "2264276"
+ }
+}

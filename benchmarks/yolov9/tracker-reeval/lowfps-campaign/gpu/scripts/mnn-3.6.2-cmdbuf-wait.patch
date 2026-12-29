@@ -1,0 +1,192 @@
+--- source/backend/opencl/core/runtime/OpenCLWrapper.cpp.orig	2026-11-30 17:18:24.806084363 +0000
++++ source/backend/opencl/core/runtime/OpenCLWrapper.cpp	2026-11-30 17:18:24.814180025 +0000
+@@ -18,6 +18,68 @@
+ #include <vector>
+ #include <mutex>
+ 
++// ---- cairn GPU bench patch: command-buffer record/replay + wait policy ----
++#include <time.h>
++#include <cstdlib>
++#include <atomic>
++typedef struct _cl_command_buffer_khr* cairn_cb_t;
++typedef cl_uint cairn_sync_t;
++typedef cairn_cb_t (CL_API_CALL *cairn_createCB_t)(cl_uint, const cl_command_queue*, const void*, cl_int*);
++typedef cl_int (CL_API_CALL *cairn_cmdND_t)(cairn_cb_t, cl_command_queue, const void*, cl_kernel, cl_uint, const size_t*,
++                                            const size_t*, const size_t*, cl_uint, const cairn_sync_t*, cairn_sync_t*, void*);
++typedef cl_int (CL_API_CALL *cairn_cmdCopy_t)(cairn_cb_t, cl_command_queue, const void*, cl_mem, cl_mem, size_t, size_t, size_t,
++                                              cl_uint, const cairn_sync_t*, cairn_sync_t*, void*);
++typedef cl_int (CL_API_CALL *cairn_fin_t)(cairn_cb_t);
++typedef cl_int (CL_API_CALL *cairn_enq_t)(cl_uint, cl_command_queue*, cairn_cb_t, cl_uint, const cl_event*, cl_event*);
++typedef void* (CL_API_CALL *cairn_gefa_t)(cl_platform_id, const char*);
++static struct {
++    bool recording = false; cairn_cb_t cb = nullptr; cl_command_queue q = nullptr;
++    int recorded = 0, unsupported = 0; cl_int lastErr = 0;
++    cairn_createCB_t create = nullptr; cairn_cmdND_t nd = nullptr; cairn_cmdCopy_t cp = nullptr;
++    cairn_fin_t fin = nullptr; cairn_enq_t enq = nullptr;
++    int waitMode = -1; long pollUs = 200;  // 0 block, 1 event, 2 poll, 3 flushpoll
++} gCB;
++static void cairn_wait_mode() {
++    if (gCB.waitMode >= 0) return;
++    const char* w = getenv("MNNCB_WAIT"); gCB.waitMode = 0;
++    if (!w) return;
++    std::string v(w);
++    if (v == "event") gCB.waitMode = 1;
++    else if (v.rfind("poll:", 0) == 0) { gCB.waitMode = 2; gCB.pollUs = atol(v.c_str() + 5); }
++    else if (v.rfind("flushpoll:", 0) == 0) { gCB.waitMode = 3; gCB.pollUs = atol(v.c_str() + 10); }
++}
++static bool cairn_load_ext(cl_command_queue q) {
++    if (gCB.create) return true;
++    void* h = dlopen("libOpenCL.so.1", RTLD_NOW | RTLD_LOCAL);
++    if (!h) h = dlopen("libOpenCL.so", RTLD_NOW | RTLD_LOCAL);
++    if (!h) return false;
++    auto gefa = (cairn_gefa_t)dlsym(h, "clGetExtensionFunctionAddressForPlatform");
++    auto gqi = (cl_int (CL_API_CALL *)(cl_command_queue, cl_command_queue_info, size_t, void*, size_t*))dlsym(h, "clGetCommandQueueInfo");
++    auto gdi = (cl_int (CL_API_CALL *)(cl_device_id, cl_device_info, size_t, void*, size_t*))dlsym(h, "clGetDeviceInfo");
++    if (!gefa || !gqi || !gdi) return false;
++    cl_device_id d; cl_platform_id pl;
++    if (gqi(q, CL_QUEUE_DEVICE, sizeof(d), &d, nullptr) || gdi(d, CL_DEVICE_PLATFORM, sizeof(pl), &pl, nullptr)) return false;
++    gCB.create = (cairn_createCB_t)gefa(pl, "clCreateCommandBufferKHR");
++    gCB.nd = (cairn_cmdND_t)gefa(pl, "clCommandNDRangeKernelKHR");
++    gCB.cp = (cairn_cmdCopy_t)gefa(pl, "clCommandCopyBufferKHR");
++    gCB.fin = (cairn_fin_t)gefa(pl, "clFinalizeCommandBufferKHR");
++    gCB.enq = (cairn_enq_t)gefa(pl, "clEnqueueCommandBufferKHR");
++    return gCB.create && gCB.nd && gCB.fin && gCB.enq;
++}
++extern "C" void mnncb_begin() { gCB.recording = true; gCB.recorded = 0; gCB.unsupported = 0; gCB.lastErr = 0; }
++// returns number of recorded kernels, or negative on failure (-1000 - unsupported calls, or the CL error)
++extern "C" int mnncb_end() {
++    gCB.recording = false;
++    if (gCB.unsupported) return -1000 - gCB.unsupported;
++    if (gCB.lastErr) return gCB.lastErr;
++    if (!gCB.cb) return -2000;
++    cl_int e = gCB.fin(gCB.cb);
++    return e ? e : gCB.recorded;
++}
++extern "C" int mnncb_replay() { return gCB.enq(1, &gCB.q, gCB.cb, 0, nullptr, nullptr); }
++// ---- end patch header ----
++
++
+ #ifdef MNN_USE_LIB_WRAPPER
+ 
+ namespace MNN {
+@@ -537,6 +599,30 @@
+                            cl_event *event) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueReadBuffer;
+     MNN_CHECK_NOTNULL(func);
++    if (gCB.recording) gCB.unsupported++;
++    cairn_wait_mode();
++    if (blocking_read && gCB.waitMode > 0 && event == nullptr) {
++        auto S = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr();
++        cl_event ev = nullptr;
++        cl_int e = func(command_queue, buffer, CL_FALSE, offset, size, ptr, num_events_in_wait_list, event_wait_list, &ev);
++        if (e) return e;
++        S->clFlush(command_queue);
++        if (gCB.waitMode == 1) {
++            e = S->clWaitForEvents(1, &ev);
++        } else {
++            struct timespec ts = {0, gCB.pollUs * 1000};
++            cl_int st = CL_QUEUED;
++            for (;;) {
++                e = S->clGetEventInfo(ev, CL_EVENT_COMMAND_EXECUTION_STATUS, sizeof(st), &st, nullptr);
++                if (e || st <= CL_COMPLETE) break;
++                nanosleep(&ts, nullptr);
++                if (gCB.waitMode == 3) S->clFlush(command_queue);
++            }
++            if (!e && st < 0) e = st;
++        }
++        S->clReleaseEvent(ev);
++        return e;
++    }
+     return func(command_queue, buffer, blocking_read, offset, size, ptr, num_events_in_wait_list, event_wait_list,
+                 event);
+ }
+@@ -551,6 +637,13 @@
+                     cl_uint             num_events_in_wait_list,
+                     const cl_event *    event_wait_list,
+                     cl_event *          event) {
++    if (gCB.recording) {
++        if (!gCB.cb || !gCB.cp || num_events_in_wait_list) { gCB.unsupported++; return CL_SUCCESS; }
++        if (event) *event = nullptr;
++        cl_int e = gCB.cp(gCB.cb, nullptr, nullptr, src_buffer, dst_buffer, src_offset, dst_offset, size, 0, nullptr, nullptr, nullptr);
++        if (e) gCB.lastErr = e; else gCB.recorded++;
++        return CL_SUCCESS;
++    }
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueCopyBuffer;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, src_buffer, dst_buffer, src_offset, dst_offset, size, num_events_in_wait_list, event_wait_list, event);
+@@ -560,6 +653,7 @@
+                             size_t size, const void *ptr, cl_uint num_events_in_wait_list,
+                             const cl_event *event_wait_list, cl_event *event) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueWriteBuffer;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, buffer, blocking_write, offset, size, ptr, num_events_in_wait_list, event_wait_list,
+                 event);
+@@ -568,6 +662,7 @@
+ cl_int CL_API_CALL clEnqueueReadImage(cl_command_queue command_queue, cl_mem cl_image, cl_bool is_block, const size_t * origin, const size_t * region, size_t row_pitch,
+                                        size_t slice_pitch, void * ptr, cl_uint num_events_in_wait_list, const cl_event * event_wait_list, cl_event * event) CL_API_SUFFIX__VERSION_1_0 {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueReadImage;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, cl_image, is_block, origin, region, row_pitch, slice_pitch, ptr, num_events_in_wait_list, event_wait_list,
+                 event);
+@@ -576,6 +671,7 @@
+ cl_int CL_API_CALL clEnqueueWriteImage(cl_command_queue command_queue, cl_mem cl_image, cl_bool is_block, const size_t * origin, const size_t * region, size_t row_pitch,
+                                        size_t slice_pitch, const void * ptr, cl_uint num_events_in_wait_list, const cl_event * event_wait_list, cl_event * event) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueWriteImage;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, cl_image, is_block, origin, region, row_pitch, slice_pitch, ptr, num_events_in_wait_list, event_wait_list,
+                 event);
+@@ -585,6 +681,7 @@
+                          size_t offset, size_t size, cl_uint num_events_in_wait_list, const cl_event *event_wait_list,
+                          cl_event *event, cl_int *errcode_ret) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueMapBuffer;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, buffer, blocking_map, map_flags, offset, size, num_events_in_wait_list, event_wait_list,
+                 event, errcode_ret);
+@@ -595,6 +692,7 @@
+                         cl_uint num_events_in_wait_list, const cl_event *event_wait_list, cl_event *event,
+                         cl_int *errcode_ret) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueMapImage;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, image, blocking_map, map_flags, origin, region, image_row_pitch, image_slice_pitch,
+                 num_events_in_wait_list, event_wait_list, event, errcode_ret);
+@@ -603,6 +701,7 @@
+ cl_int CL_API_CALL clEnqueueUnmapMemObject(cl_command_queue command_queue, cl_mem memobj, void *mapped_ptr,
+                                cl_uint num_events_in_wait_list, const cl_event *event_wait_list, cl_event *event) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueUnmapMemObject;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, memobj, mapped_ptr, num_events_in_wait_list, event_wait_list, event);
+ }
+@@ -631,6 +730,19 @@
+                               const size_t *global_work_offset, const size_t *global_work_size,
+                               const size_t *local_work_size, cl_uint num_events_in_wait_list,
+                               const cl_event *event_wait_list, cl_event *event) {
++    if (gCB.recording) {
++        if (!gCB.cb) {
++            if (!cairn_load_ext(command_queue)) { gCB.lastErr = -3000; return CL_SUCCESS; }
++            cl_int e = 0; gCB.q = command_queue; gCB.cb = gCB.create(1, &command_queue, nullptr, &e);
++            if (e) { gCB.lastErr = e; return CL_SUCCESS; }
++        }
++        if (num_events_in_wait_list) gCB.unsupported++;
++        if (event) *event = nullptr;
++        cl_int e = gCB.nd(gCB.cb, nullptr, nullptr, kernel, work_dim, global_work_offset, global_work_size, local_work_size,
++                          0, nullptr, nullptr, nullptr);
++        if (e) gCB.lastErr = e; else gCB.recorded++;
++        return CL_SUCCESS;
++    }
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueNDRangeKernel;
+     MNN_CHECK_NOTNULL(func);
+     return func(command_queue, kernel, work_dim, global_work_offset, global_work_size, local_work_size,
+@@ -708,6 +820,7 @@
+                    const cl_event * event_wait_list ,
+                    cl_event *  event) {
+     auto func = MNN::OpenCLSymbolsOperator::getOpenclSymbolsPtr()->clEnqueueCopyImage;
++    if (gCB.recording) gCB.unsupported++;
+     MNN_CHECK_NOTNULL(func);
+     return func(queue, src_image, dst_image, src_origin, dst_origin, region, num_events_in_wait_list, event_wait_list, event);
+ }

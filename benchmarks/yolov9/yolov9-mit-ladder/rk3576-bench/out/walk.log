@@ -1,0 +1,84 @@
+== 2026-12-05T23:25:20Z p5t1 walk seconds=300 image=docker.io/library/cairn-rockchip-aarch64:7dd19c57ac7a0c4b3efc22013f14ea059620dff6 gov=schedutil
+-- 2026-12-05T23:25:20Z w-s640-13cam-r1
+   CELL w-s640-13cam-r1 rc=0 clean=1 rate=1.843 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=128.71 inf_p50=55.1 inf_p95=77.1 npu=100 det_cores=1.413 mach_cores=0.789 load1=3.65 temp=42.538 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=28625 memavail_min=6553244 flags=-
+-- 2026-12-05T23:30:43Z w-s640-14cam-r1
+   CELL w-s640-14cam-r1 rc=0 clean=1 rate=1.843 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=129.4 inf_p50=57.1 inf_p95=79.2 npu=100 det_cores=1.476 mach_cores=0.83 load1=5.56 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=30913 memavail_min=6535284 flags=-
+-- 2026-12-05T23:36:07Z w-s640-15cam-r1
+   CELL w-s640-15cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=133.62 inf_p50=56.3 inf_p95=79.1 npu=100 det_cores=1.537 mach_cores=0.853 load1=5.27 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=32964 memavail_min=6502396 flags=-
+-- 2026-12-05T23:41:30Z w-s640-16cam-r1
+   CELL w-s640-16cam-r1 rc=0 clean=1 rate=1.841 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=125.44 inf_p50=52.3 inf_p95=75.0 npu=100 det_cores=1.629 mach_cores=0.886 load1=5.46 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=35422 memavail_min=6483572 flags=-
+-- 2026-12-05T23:46:53Z w-s640-17cam-r1
+   CELL w-s640-17cam-r1 rc=0 clean=1 rate=1.843 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=114.49 inf_p50=56.6 inf_p95=78.2 npu=100 det_cores=1.646 mach_cores=0.912 load1=5.57 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=37655 memavail_min=6464920 flags=-
+-- 2026-12-05T23:52:16Z w-s640-18cam-r1
+   CELL w-s640-18cam-r1 rc=0 clean=1 rate=1.836 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=102.44 inf_p50=51.4 inf_p95=73.7 npu=100 det_cores=1.736 mach_cores=0.946 load1=6.43 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=39576 memavail_min=6431944 flags=-
+-- 2026-12-05T23:57:39Z w-s640-19cam-r1
+   CELL w-s640-19cam-r1 rc=0 clean=1 rate=1.842 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=116.09 inf_p50=50.3 inf_p95=71.3 npu=100 det_cores=1.774 mach_cores=0.958 load1=6.2 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=42141 memavail_min=6418972 flags=-
+-- 2026-12-06T00:03:02Z w-s640-20cam-r1
+   CELL w-s640-20cam-r1 rc=0 clean=1 rate=1.837 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=115.12 inf_p50=51.0 inf_p95=72.3 npu=100 det_cores=1.799 mach_cores=0.984 load1=6.07 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=44153 memavail_min=6393040 flags=-
+BOUNDARY s640 clean=20 miss=none r1cells=8
+-- 2026-12-06T00:08:25Z w-s640-20cam-r2
+   CELL w-s640-20cam-r2 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=114.52 inf_p50=49.3 inf_p95=69.7 npu=100 det_cores=1.807 mach_cores=0.992 load1=5.63 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=44195 memavail_min=6398328 flags=-
+-- 2026-12-06T00:13:49Z w-v9m-4cam-r1
+   CELL w-v9m-4cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0 eng_p50=155.86 inf_p50=153.8 inf_p95=167.5 npu=100 det_cores=0.47 mach_cores=0.3 load1=2.18 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=8555 memavail_min=6697436 flags=-
+-- 2026-12-06T00:19:12Z w-v9m-5cam-r1
+   CELL w-v9m-5cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0 eng_p50=187.75 inf_p50=150.5 inf_p95=174.1 npu=100 det_cores=0.629 mach_cores=0.372 load1=2.2 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=10656 memavail_min=6665764 flags=-
+-- 2026-12-06T00:24:36Z w-v9m-6cam-r1
+STOPPED-BY-HAND 2026-12-06T00:28:09Z: restart with better start counts
+== 2026-12-06T00:28:24Z p5t1 walk seconds=300 image=docker.io/library/cairn-rockchip-aarch64:7dd19c57ac7a0c4b3efc22013f14ea059620dff6 gov=schedutil
+-- 2026-12-06T00:28:25Z w-v9m-10cam-r1
+   CELL w-v9m-10cam-r1 rc=0 clean=1 rate=1.841 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0 eng_p50=301.52 inf_p50=155.6 inf_p95=184.4 npu=100 det_cores=1.269 mach_cores=0.717 load1=4.96 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=21427 memavail_min=6550668 flags=-
+-- 2026-12-06T00:33:48Z w-v9m-11cam-r1
+   CELL w-v9m-11cam-r1 rc=0 clean=0 rate=1.842 replaced=443 rep_per_cam=43,39,45,39,41,38,39,36,40,43,40 eng_p50=405.08 inf_p50=156.5 inf_p95=184.5 npu=100 det_cores=1.381 mach_cores=0.789 load1=5.6 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=21817 memavail_min=6519836 flags=-
+BOUNDARY v9m clean=10 miss=11 r1cells=2
+-- 2026-12-06T00:39:12Z w-v9m-10cam-r2
+   CELL w-v9m-10cam-r2 rc=0 clean=1 rate=1.841 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0 eng_p50=277.48 inf_p50=154.5 inf_p95=184.8 npu=100 det_cores=1.276 mach_cores=0.725 load1=4.93 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=21460 memavail_min=6547068 flags=-
+-- 2026-12-06T00:44:35Z w-v9m-11cam-r2
+   CELL w-v9m-11cam-r2 rc=0 clean=0 rate=1.843 replaced=455 rep_per_cam=40,39,36,44,44,42,41,40,40,44,45 eng_p50=419.26 inf_p50=156.2 inf_p95=184.3 npu=100 det_cores=1.39 mach_cores=0.789 load1=5.62 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=21817 memavail_min=6521168 flags=-
+-- 2026-12-06T00:49:58Z w-s640-30cam-r1
+   CELL w-s640-30cam-r1 rc=0 clean=0 rate=1.841 replaced=392 rep_per_cam=14,13,14,12,11,13,13,13,14,14,11,13,12,14,15,13,12,12,13,15,12,16,12,13,14,11,12,11,14,16 eng_p50=147.55 inf_p50=48.4 inf_p95=68.8 npu=100 det_cores=2.343 mach_cores=1.281 load1=8.1 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=65033 memavail_min=6143420 flags=-
+-- 2026-12-06T00:55:22Z w-s640-29cam-r1
+   CELL w-s640-29cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=156.19 inf_p50=48.5 inf_p95=70.0 npu=100 det_cores=2.34 mach_cores=1.301 load1=7.76 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=64523 memavail_min=6184648 flags=-
+BOUNDARY s640 clean=29 miss=30 r1cells=2
+-- 2026-12-06T01:00:45Z w-s640-29cam-r2
+   CELL w-s640-29cam-r2 rc=0 clean=1 rate=1.838 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=157.23 inf_p50=48.8 inf_p95=69.4 npu=100 det_cores=2.314 mach_cores=1.247 load1=7.69 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=63972 memavail_min=6175752 flags=-
+-- 2026-12-06T01:06:08Z w-s640-30cam-r2
+   CELL w-s640-30cam-r2 rc=0 clean=0 rate=1.837 replaced=373 rep_per_cam=13,11,13,10,13,14,12,13,12,12,13,12,11,13,11,12,12,11,14,14,12,12,13,11,13,14,13,13,15,11 eng_p50=152.78 inf_p50=48.2 inf_p95=69.5 npu=100 det_cores=2.352 mach_cores=1.301 load1=7.3 temp=45.307 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=64797 memavail_min=6149308 flags=-
+-- 2026-12-06T01:11:31Z w-v9s-26cam-r1
+   CELL w-v9s-26cam-r1 rc=0 clean=0 rate=1.84 replaced=286 rep_per_cam=12,10,11,10,10,10,11,9,12,10,9,10,13,13,12,11,13,8,12,9,13,13,12,10,11,12 eng_p50=179.51 inf_p50=61.1 inf_p95=79.2 npu=100 det_cores=2.074 mach_cores=1.138 load1=6.86 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=42580 memavail_min=6224120 flags=-
+-- 2026-12-06T01:16:56Z w-v9s-25cam-r1
+   CELL w-v9s-25cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=174.62 inf_p50=62.0 inf_p95=81.4 npu=100 det_cores=2.029 mach_cores=1.113 load1=6.44 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=41608 memavail_min=6245016 flags=-
+BOUNDARY v9s clean=25 miss=26 r1cells=2
+-- 2026-12-06T01:22:19Z w-v9s-25cam-r2
+   CELL w-v9s-25cam-r2 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=159.21 inf_p50=61.3 inf_p95=80.5 npu=100 det_cores=2.047 mach_cores=1.122 load1=7.01 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=41845 memavail_min=6246900 flags=-
+-- 2026-12-06T01:27:42Z w-v9s-26cam-r2
+   CELL w-v9s-26cam-r2 rc=0 clean=0 rate=1.841 replaced=146 rep_per_cam=4,5,6,6,6,4,7,5,5,5,9,7,5,3,6,8,5,5,9,3,5,5,5,4,7,7 eng_p50=183.0 inf_p50=60.4 inf_p95=78.5 npu=100 det_cores=2.114 mach_cores=1.122 load1=5.84 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=43187 memavail_min=6213568 flags=-
+-- 2026-12-06T01:33:06Z w-v9t-34cam-r1
+   CELL w-v9t-34cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=103.91 inf_p50=39.7 inf_p95=58.8 npu=100 det_cores=2.63 mach_cores=1.418 load1=7.95 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=43234 memavail_min=6022420 flags=-
+-- 2026-12-06T01:38:30Z w-v9t-35cam-r1
+   CELL w-v9t-35cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=101.58 inf_p50=39.9 inf_p95=59.6 npu=100 det_cores=2.681 mach_cores=1.481 load1=8.38 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=44480 memavail_min=6031420 flags=-
+-- 2026-12-06T01:43:53Z w-v9t-36cam-r1
+   CELL w-v9t-36cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=105.62 inf_p50=40.8 inf_p95=62.0 npu=100 det_cores=2.698 mach_cores=1.482 load1=9.17 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=45803 memavail_min=5997140 flags=-
+-- 2026-12-06T01:49:16Z w-v9t-37cam-r1
+   CELL w-v9t-37cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=100.63 inf_p50=40.2 inf_p95=60.0 npu=100 det_cores=2.931 mach_cores=1.583 load1=8.3 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=46978 memavail_min=5962420 flags=-
+-- 2026-12-06T01:54:40Z w-v9t-38cam-r1
+   CELL w-v9t-38cam-r1 rc=0 clean=0 rate=1.84 replaced=476 rep_per_cam=14,14,13,10,14,12,11,12,11,13,12,13,12,16,12,13,12,11,11,13,13,14,14,11,12,13,11,15,14,11,13,13,12,12,12,11,13,13 eng_p50=111.75 inf_p50=40.6 inf_p95=60.6 npu=100 det_cores=2.882 mach_cores=1.589 load1=8.14 temp=44.384 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=47077 memavail_min=5921580 flags=-
+BOUNDARY v9t clean=37 miss=38 r1cells=5
+-- 2026-12-06T02:00:04Z w-v9t-37cam-r2
+   CELL w-v9t-37cam-r2 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=112.62 inf_p50=40.5 inf_p95=61.0 npu=100 det_cores=2.885 mach_cores=1.546 load1=8.2 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=46975 memavail_min=5924316 flags=-
+-- 2026-12-06T02:05:27Z w-v9t-38cam-r2
+   CELL w-v9t-38cam-r2 rc=0 clean=0 rate=1.84 replaced=549 rep_per_cam=15,15,14,13,16,13,14,14,14,15,14,16,15,15,16,16,15,16,14,14,14,13,12,15,15,15,15,13,15,12,15,16,14,14,15,14,14,14 eng_p50=107.88 inf_p50=40.7 inf_p95=60.7 npu=100 det_cores=2.935 mach_cores=1.6 load1=7.78 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=46931 memavail_min=5929012 flags=-
+-- 2026-12-06T02:10:51Z w-v9t384-36cam-r1
+   CELL w-v9t384-36cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=61.07 inf_p50=27.8 inf_p95=43.7 npu=100 det_cores=2.549 mach_cores=1.383 load1=7.04 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=18341 memavail_min=6130548 flags=-
+-- 2026-12-06T02:16:14Z w-v9t384-37cam-r1
+   CELL w-v9t384-37cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=57.67 inf_p50=28.1 inf_p95=43.5 npu=100 det_cores=2.57 mach_cores=1.4 load1=7.96 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=18748 memavail_min=6117024 flags=-
+-- 2026-12-06T02:21:37Z w-v9t384-38cam-r1
+   CELL w-v9t384-38cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=49.91 inf_p50=28.0 inf_p95=43.4 npu=100 det_cores=2.663 mach_cores=1.448 load1=8.06 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=19329 memavail_min=6091660 flags=-
+-- 2026-12-06T02:27:00Z w-v9t384-39cam-r1
+   CELL w-v9t384-39cam-r1 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=69.72 inf_p50=28.3 inf_p95=44.7 npu=100 det_cores=2.719 mach_cores=1.486 load1=7.11 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=19906 memavail_min=6087100 flags=-
+-- 2026-12-06T02:32:24Z w-v9t384-40cam-r1
+   CELL w-v9t384-40cam-r1 rc=0 clean=1 rate=1.839 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=70.89 inf_p50=28.6 inf_p95=44.5 npu=100 det_cores=2.754 mach_cores=1.516 load1=7.36 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=20343 memavail_min=6046304 flags=-
+BOUNDARY v9t384 clean=40 miss=none r1cells=5
+-- 2026-12-06T02:37:48Z w-v9t384-40cam-r2
+   CELL w-v9t384-40cam-r2 rc=0 clean=1 rate=1.84 replaced=0 rep_per_cam=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 eng_p50=63.68 inf_p50=28.2 inf_p95=44.9 npu=100 det_cores=2.718 mach_cores=1.511 load1=7.38 temp=43.461 gov=schedutil emb_target=None emb_ach=None emb_p50=None emb_p95=None emb_p99=None emb_cores=None ev_p50=None ev_p95=None gpu_util=0 objects=20386 memavail_min=6063332 flags=-
+WALK-DONE 2026-12-06T02:43:12Z stop=0 gov=schedutil
+STOPPED-BY-HAND 2026-12-06T02:59:33Z: board released to the vagus session

@@ -1,0 +1,27 @@
+{
+ "name": "v9-t",
+ "stage": "onnx",
+ "rules": "core",
+ "fused": true,
+ "logits": false,
+ "class_clamp": 32.0,
+ "mode": "origin",
+ "resample": "bilinear-cv2",
+ "size": [
+  640,
+  384
+ ],
+ "limit": null,
+ "model": "v9-t-fused-clamp32-640x384.onnx",
+ "onnx_sha256": "3aa47d41705a1dce2879b39fa7ad40a9e042d6303f737fdc398f2a09ffd9d1c3",
+ "checkpoint_sha256": "73a51422da00db19af048e876b392591065db8872ee1aa41d5d8354169141be2",
+ "mit_commit": "c4cb5f6f56102eceeaa7d75e23e1125cd0373eaf",
+ "build": null,
+ "graph_id": "252db154e20695a2be84c1d5dbed6633a87b499f804ab003ab1ccbd1a7f75487",
+ "rknn_sha256s": [],
+ "note": null,
+ "seconds": {
+  "wall": 86.59
+ },
+ "images_per_second": 57.74
+}
